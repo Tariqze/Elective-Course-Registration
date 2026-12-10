@@ -8,6 +8,6 @@
 //   supabaseKey : anon / publishable key (المفتاح العام)  — لا تضع service_role أبدًا!
 // المفتاح العام آمن للنشر: الجداول مغلقة والوصول عبر دوال تتحقق من الدخول (انظر supabase/schema.sql).
 window.APP_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://ddcpzksamupuruxxghwr.supabase.co',
+  supabaseKey: 'sb_publishable_nos6P_cyXL7nrNEfSS9xfw_gjpPauJG'
 };
