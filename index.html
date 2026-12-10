@@ -91,7 +91,7 @@ ar:{
 app:'تسجيل المقررات الاختيارية',sub:'النواة الأكاديمية · نموذج تجريبي',
 proto:'للنموذج التجريبي فقط: البيانات محفوظة في هذا المتصفح، والمصادقة محلية. عند الانتقال للنظام الفعلي يلزم: مصادقة مركزية (SSO/نفاذ)، قاعدة بيانات على الخادم، صلاحيات على مستوى الخادم، وسجل تدقيق غير قابل للتعديل.',
 username:'اسم المستخدم (الرقم الجامعي للطالب)',password:'كلمة المرور',login:'دخول',logout:'خروج',langBtn:'English',
-adminHint:'أول دخول للمدير: admin / admin123 — يُرجى تغييرها من الإعدادات.',
+setupLink:'إعداد حساب المدير (أول مرة)',setupTitle:'إنشاء كلمة مرور المدير',confirmPw:'تأكيد كلمة المرور',adminNotSet:'لم يُعدّ حساب المدير بعد. استخدم «إعداد حساب المدير».',errPwMatch:'كلمتا المرور غير متطابقتين',errPwLen:'كلمة المرور 6 أحرف على الأقل',oldAdminPw:'كلمة المرور الحالية',errAdminOld:'كلمة المرور الحالية غير صحيحة',
 errLogin:'اسم المستخدم أو كلمة المرور غير صحيحة',errNotListed:'هذا الرقم غير مدرج في قائمة الطلاب',errNotElig:'غير مصرّح لك بالتسجيل في المقررات الاختيارية',errLocked:'محاولات كثيرة، أعد المحاولة بعد {0} ثانية',
 admin:'مدير التسجيل',student:'طالب',
 tDash:'لوحة المتابعة',tCourses:'المقررات',tStudents:'الطلاب',tAlloc:'الفرز والنتائج',tSettings:'الإعدادات',tLog:'السجل',
@@ -143,7 +143,7 @@ en:{
 app:'Elective Course Registration',sub:'Academic Core · Prototype',
 proto:'Prototype only: data is stored in this browser and authentication is local. For the real system you need: central authentication (SSO), a server-side database, server-enforced permissions and an immutable audit log.',
 username:'Username (student university ID)',password:'Password',login:'Sign in',logout:'Sign out',langBtn:'العربية',
-adminHint:'First admin login: admin / admin123 — please change it in Settings.',
+setupLink:'Set up admin account (first time)',setupTitle:'Create admin password',confirmPw:'Confirm password',adminNotSet:'The admin account is not set up yet. Use "Set up admin account".',errPwMatch:'Passwords do not match',errPwLen:'Password must be at least 6 characters',oldAdminPw:'Current password',errAdminOld:'Current password is incorrect',
 errLogin:'Invalid username or password',errNotListed:'This ID is not in the student list',errNotElig:'You are not authorized to register for electives',errLocked:'Too many attempts, retry in {0}s',
 admin:'Registration Admin',student:'Student',
 tDash:'Dashboard',tCourses:'Courses',tStudents:'Students',tAlloc:'Allocation & Results',tSettings:'Settings',tLog:'Log',
@@ -278,7 +278,19 @@ function render(){
 function topbar(extra){
   return `<div class="top"><h1>${t('app')}<small>${t('sub')}</small></h1>${extra||''}<button class="btn ghost sm" data-act="lang">${t('langBtn')}</button></div>`;
 }
+function setupView(){
+  return topbar()+`<div class="wrap login"><div class="card">
+  <h2>${t('setupTitle')}</h2>
+  <form data-form="setup">
+   <div class="fg"><label>${t('newPw')}</label><input type="password" name="p" autocomplete="new-password" autofocus></div>
+   <div class="fg"><label>${t('confirmPw')}</label><input type="password" name="p2" autocomplete="new-password"></div>
+   <div class="err" id="serr"></div>
+   <button class="btn" style="width:100%">${t('save')}</button>
+   <button class="btn sec" type="button" style="width:100%;margin-top:8px" data-act="setupBack">${t('cancel')}</button>
+  </form></div></div>`;
+}
 function loginView(){
+  if(UI.setup&&S.admin.hash===null)return setupView();
   return topbar()+`<div class="wrap login"><div class="card">
   <h2>${t('login')}</h2>
   <form data-form="login">
@@ -287,7 +299,7 @@ function loginView(){
    <div class="err" id="lerr"></div>
    <button class="btn" style="width:100%">${t('login')}</button>
   </form>
-  ${S.admin.hash===null?`<div class="note info" style="margin-top:14px">${t('adminHint')}</div>`:''}
+  ${S.admin.hash===null?`<div style="margin-top:14px;text-align:center"><button class="btn sec sm" type="button" data-act="setupStart">${t('setupLink')}</button></div>`:''}
   </div><div class="note">${t('proto')}</div></div>`;
 }
 
@@ -432,7 +444,7 @@ function allocView(){
 }
 
 function settingsView(){
-  return `<div class="two"><div class="card"><h3>${t('pwChange')}</h3><form data-form="adminpw"><div class="fg"><label>${t('newPw')}</label><input type="password" name="p"></div><div class="err" id="perr"></div><button class="btn">${t('save')}</button></form></div>
+  return `<div class="two"><div class="card"><h3>${t('pwChange')}</h3><form data-form="adminpw"><div class="fg"><label>${t('oldAdminPw')}</label><input type="password" name="o" autocomplete="current-password"></div><div class="fg"><label>${t('newPw')}</label><input type="password" name="p" autocomplete="new-password"></div><div class="fg"><label>${t('confirmPw')}</label><input type="password" name="p2" autocomplete="new-password"></div><div class="err" id="perr"></div><button class="btn">${t('save')}</button></form></div>
   <div class="card"><h3>${t('backup')}</h3><div class="tools"><button class="btn sec" data-act="dlBackup">${t('dlBackup')}</button><button class="btn sec" data-act="restore">${t('restore')}</button></div>
   <h3 style="margin-top:18px">${t('demo')}</h3><p class="muted">${t('demoNote')}</p><div class="tools"><button class="btn sec" data-act="demo">${t('loadDemo')}</button><button class="btn bad" data-act="reset">${t('reset')}</button></div></div></div>`;
 }
@@ -577,8 +589,8 @@ async function doLogin(u,p){
   const now=Date.now();if(now<UI.lockUntil)return err(t('errLocked',Math.ceil((UI.lockUntil-now)/1000)));
   const fail=m=>{if(++UI.fails>=5){UI.lockUntil=Date.now()+30000;UI.fails=0;}err(m);};
   if(u.toLowerCase()===S.admin.user){
-    const ok=S.admin.hash===null?p==='admin123':(await H(p))===S.admin.hash;
-    if(!ok)return fail(t('errLogin'));
+    if(S.admin.hash===null)return err(t('adminNotSet'));
+    if((await H(p))!==S.admin.hash)return fail(t('errLogin'));
     UI.user={role:'admin',id:'admin'};}
   else{
     const s=getS(u);if(!s)return fail(t('errNotListed'));
@@ -593,6 +605,8 @@ async function doLogin(u,p){
 const ACT={
   lang(){UI.lang=UI.lang==='ar'?'en':'ar';localStorage.setItem('nawat_lang',UI.lang);render();if(modalCfg)mclose();},
   logout,
+  setupStart(){UI.setup=true;render();},
+  setupBack(){UI.setup=false;render();},
   tab(d){UI.tab=d.v;render();},
   year(d){UI.year=+d.v;render();},
   mclose,
@@ -650,7 +664,16 @@ document.addEventListener('input',e=>{if(e.target.id==='stQ'){UI.q=e.target.valu
 document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();
   if(f.dataset.form==='login'){await doLogin(f.u.value,f.p.value);return;}
-  if(f.dataset.form==='adminpw'){if(f.p.value.length<6){$('#perr').textContent=t('errPw');return;}S.admin.hash=await H(f.p.value);logA('تغيير كلمة مرور المدير','Admin password changed');save();f.reset();$('#perr').textContent='';toast(t('pwSaved'));return;}
+  if(f.dataset.form==='setup'){
+    if(S.admin.hash!==null){UI.setup=false;render();return;}
+    if(f.p.value.length<6){$('#serr').textContent=t('errPwLen');return;}
+    if(f.p.value!==f.p2.value){$('#serr').textContent=t('errPwMatch');return;}
+    S.admin.hash=await H(f.p.value);logA('إعداد حساب المدير','Admin account set up');save();UI.setup=false;toast(t('pwSaved'));render();return;}
+  if(f.dataset.form==='adminpw'){
+    if((await H(f.o.value))!==S.admin.hash){$('#perr').textContent=t('errAdminOld');return;}
+    if(f.p.value.length<6){$('#perr').textContent=t('errPwLen');return;}
+    if(f.p.value!==f.p2.value){$('#perr').textContent=t('errPwMatch');return;}
+    S.admin.hash=await H(f.p.value);logA('تغيير كلمة مرور المدير','Admin password changed');save();f.reset();$('#perr').textContent='';toast(t('pwSaved'));return;}
   if(f.id==='mform'&&modalCfg&&modalCfg.onSubmit){
     const fd={};Array.from(f.elements).forEach(el=>{if(!el.name)return;fd[el.name]=el.type==='checkbox'?el.checked:el.value;});
     const r=await modalCfg.onSubmit(fd);
