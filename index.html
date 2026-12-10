@@ -114,9 +114,9 @@ addStudent:'إضافة طالب',editStudent:'تعديل طالب',sid:'الرق
 errSid:'الرقم الجامعي مطلوب ومتفرد',errGpa:'المعدل يجب أن يكون بين 0 و5',errPw:'كلمة المرور 4 أحرف على الأقل',
 import:'استيراد (Excel/CSV)',template:'تنزيل القالب',creds:'تصدير بيانات الدخول',enAll:'تفعيل الكل',disAll:'إيقاف الكل',search:'بحث بالاسم أو الرقم…',all:'الكل',
 status:'الحالة',submitted:'قدّم',notSubmitted:'لم يقدّم',resetPw:'كلمة مرور جديدة',confDelStudent:'حذف الطالب ورغباته؟',noStudents:'لا يوجد طلاب',
-initPwNote:'كلمة المرور الأولية',pwAuto:'اتركها فارغة لتوليد كلمة مرور تلقائية',newPwIs:'كلمة المرور الجديدة للطالب {0}: {1}',
+initPwNote:'كلمة المرور الأولية (مثلًا رقم الجوال)',pwAuto:'اكتب رقم الجوال، أو اتركها فارغة لتوليد كلمة تلقائية',newPwIs:'كلمة المرور الجديدة للطالب {0}: {1}',
 impTitle:'نتيجة الاستيراد',impAdded:'أُضيف: {0}',impUpd:'حُدّث: {0}',impRej:'مرفوض: {0}',impRow:'سطر {0}: {1}',impNeedLib:'ملفات Excel تحتاج اتصالًا بالإنترنت لتحميل مكتبة القراءة. استخدم CSV أو اتصل بالإنترنت.',impEmpty:'الملف فارغ',impNoId:'الرقم الجامعي مفقود',impGender:'الجنس غير مفهوم',impGpa:'المعدل غير صالح',
-impHelp:'الأعمدة: الرقم الجامعي، الاسم، الاسم بالإنجليزية (اختياري)، الجنس (ذكر/أنثى)، المعدل، مصرّح (نعم/لا)، السنة (اختياري، وإلا تُستخدم السنة المحددة)، كلمة المرور (اختياري).',
+impHelp:'الأعمدة: الرقم الجامعي، الاسم، الاسم بالإنجليزية (اختياري)، الجنس (ذكر/أنثى)، المعدل، مصرّح (نعم/لا)، السنة (اختياري، وإلا تُستخدم السنة المحددة)، رقم الجوال (يصبح كلمة المرور الأولية للطالب)، أو عمود «كلمة المرور» إن أردت كلمة مختلفة. إن غاب الاثنان تُولَّد كلمة عشوائية. تنبيه Excel: اجعل عمود الجوال «نص» حتى لا يُحذف الصفر الأول.',
 chooseFile:'اختر ملفًا',
 runAlloc:'تشغيل الفرز',scope:'نطاق الفرز',scopeAll:'الشطران (كل شطر على حدة)',confRun:'سيُستبدل الفرز السابق لهذا النطاق. متابعة؟',ran:'تم الفرز',noRun:'لم يُجرَ فرز بعد',
 exportX:'تصدير Excel (المفروزون نهائيًا)',clearRes:'مسح النتائج',confClear:'مسح نتائج هذه السنة؟',lastRun:'آخر فرز',
@@ -169,9 +169,9 @@ addStudent:'Add student',editStudent:'Edit student',sid:'University ID',gender:'
 errSid:'University ID is required and must be unique',errGpa:'GPA must be between 0 and 5',errPw:'Password must be at least 4 characters',
 import:'Import (Excel/CSV)',template:'Download template',creds:'Export credentials',enAll:'Enable all',disAll:'Disable all',search:'Search by name or ID…',all:'All',
 status:'Status',submitted:'Submitted',notSubmitted:'Not submitted',resetPw:'New password',confDelStudent:'Delete the student and preferences?',noStudents:'No students',
-initPwNote:'Initial password',pwAuto:'Leave blank to auto-generate',newPwIs:'New password for student {0}: {1}',
+initPwNote:'Initial password (e.g. mobile number)',pwAuto:'Type the mobile number, or leave blank to auto-generate',newPwIs:'New password for student {0}: {1}',
 impTitle:'Import result',impAdded:'Added: {0}',impUpd:'Updated: {0}',impRej:'Rejected: {0}',impRow:'Row {0}: {1}',impNeedLib:'Excel files need an internet connection to load the reader library. Use CSV or go online.',impEmpty:'File is empty',impNoId:'Missing university ID',impGender:'Unrecognized gender',impGpa:'Invalid GPA',
-impHelp:'Columns: University ID, Name, English name (optional), Gender (M/F), GPA, Authorized (yes/no), Year (optional, else the selected year), Password (optional).',
+impHelp:'Columns: University ID, Name, English name (optional), Gender (M/F), GPA, Authorized (yes/no), Year (optional, else the selected year), Mobile (becomes the student\'s initial password) or a Password column if you want something different. If both are missing a random password is generated. Excel tip: format the mobile column as Text so the leading 0 is kept.',
 chooseFile:'Choose file',
 runAlloc:'Run allocation',scope:'Allocation scope',scopeAll:'Both tracks (each separately)',confRun:'The previous allocation for this scope will be replaced. Continue?',ran:'Allocation done',noRun:'No allocation run yet',
 exportX:'Export Excel (final allocations)',clearRes:'Clear results',confClear:'Clear this year\'s results?',lastRun:'Last run',
@@ -610,7 +610,14 @@ function parseCSV(text){
     else cur+=ch;}
   row.push(cur);if(row.some(x=>x.trim()!==''))rows.push(row);return rows;
 }
-const ALIAS={id:['id','student id','university id','student_id','الرقم الجامعي','رقم جامعي','الرقم'],nameAr:['name_ar','name (ar)','الاسم','اسم الطالب','الاسم بالعربي','الاسم بالعربية','الاسم (عربي)','name'],nameEn:['name_en','name (en)','english name','الاسم بالانجليزي','الاسم بالإنجليزي','الاسم بالإنجليزية','الاسم (انجليزي)'],gender:['gender','sex','الجنس','الشطر'],gpa:['gpa','cgpa','المعدل','المعدل التراكمي'],eligible:['eligible','allowed','authorized','مصرح','مصرّح','صلاحية','الصلاحية','مسموح'],year:['year','level','السنة','المستوى'],password:['password','كلمة المرور','الرقم السري']};
+const ALIAS={id:['id','student id','university id','student_id','الرقم الجامعي','رقم جامعي','الرقم'],nameAr:['name_ar','name (ar)','الاسم','اسم الطالب','الاسم بالعربي','الاسم بالعربية','الاسم (عربي)','name'],nameEn:['name_en','name (en)','english name','الاسم بالانجليزي','الاسم بالإنجليزي','الاسم بالإنجليزية','الاسم (انجليزي)'],gender:['gender','sex','الجنس','الشطر'],gpa:['gpa','cgpa','المعدل','المعدل التراكمي'],eligible:['eligible','allowed','authorized','مصرح','مصرّح','صلاحية','الصلاحية','مسموح'],year:['year','level','السنة','المستوى'],password:['password','كلمة المرور','الرقم السري'],phone:['phone','mobile','mobile number','phone number','الجوال','جوال','رقم الجوال','رقم جوال','الهاتف','هاتف','رقم الهاتف','رقم الموبايل']};
+// Mobile number -> clean digits (Arabic-Indic digits, spaces, dashes, +966 / 00966 handled; a lost leading 0 is restored)
+function normPhone(v){
+  let d=String(v||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/\D/g,'');
+  if(d.startsWith('00966'))d='0'+d.slice(5);else if(d.startsWith('966')&&d.length===12)d='0'+d.slice(3);
+  if(d.length===9&&d[0]==='5')d='0'+d;
+  return d.length>=4?d:'';
+}
 function mapHeader(h){h=String(h).trim().toLowerCase();for(const k in ALIAS)if(ALIAS[k].some(a=>a.toLowerCase()===h))return k;return null;}
 function toGender(v){v=String(v).trim().toLowerCase();if(/^(m|male|ذكر|طالب|ولد|ذكور)$/.test(v))return'M';if(/^(f|female|أنثى|انثى|طالبة|إناث|اناث)$/.test(v))return'F';return null;}
 async function importRows(rows){
@@ -618,6 +625,7 @@ async function importRows(rows){
   const map=rows[0].map(mapHeader);const rep={add:0,upd:0,rej:[]};
   for(let i=1;i<rows.length;i++){
     const o={};rows[i].forEach((v,j)=>{if(map[j])o[map[j]]=String(v).trim();});
+    o.password=(o.password&&o.password.length>=4)?o.password:normPhone(o.phone); // password column wins; otherwise the mobile number is the initial password
     const id=(o.id||'').trim();if(!id){rep.rej.push(t('impRow',i+1,t('impNoId')));continue;}
     const g=toGender(o.gender||'');if(!g){rep.rej.push(t('impRow',i+1,t('impGender')));continue;}
     const gpa=parseFloat(o.gpa);if(!(gpa>=0&&gpa<=5)){rep.rej.push(t('impRow',i+1,t('impGpa')));continue;}
@@ -717,7 +725,7 @@ const ACT={
   enAll(){studentsOf(UI.year).forEach(s=>s.eligible=true);touch(UI.year);save();render();},
   disAll(){studentsOf(UI.year).forEach(s=>s.eligible=false);touch(UI.year);save();render();},
   import:doImport,pickImport(){pickFile('.csv,.xlsx,.xls,.txt',f=>{mclose();readImport(f);});},
-  template(){const rows=[['University ID','Name','English name','Gender','GPA','Authorized','Year','Password'],['4410001','محمد أحمد','Mohammed Ahmed','M','4.12','yes',String(UI.year),''],['4410002','سارة خالد','Sarah Khalid','F','3.85','yes',String(UI.year),'']];download('students-template.csv',new Blob([csvOf(rows)],{type:'text/csv;charset=utf-8'}));},
+  template(){const rows=[['University ID','Name','English name','Gender','GPA','Authorized','Year','Mobile'],['4410001','محمد أحمد','Mohammed Ahmed','M','4.12','yes',String(UI.year),'0501234567'],['4410002','سارة خالد','Sarah Khalid','F','3.85','yes',String(UI.year),'0557654321']];download('students-template.csv',new Blob([csvOf(rows)],{type:'text/csv;charset=utf-8'}));},
   creds(){const rows=[[t('hSid'),t('hName'),t('hYear'),t('initPwNote')]];studentsOf(UI.year).forEach(s=>{if(s.initPw)rows.push([s.id,nm(s),s.year,s.initPw]);});saveSheets('credentials-year'+UI.year,[{name:'Credentials',rows}]);logA('تصدير بيانات الدخول','Exported credentials');save();},
   async run(){
     const y=UI.year,sc=$('#scopeSel').value,trs=sc==='B'?['M','F']:[sc];
