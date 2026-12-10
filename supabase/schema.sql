@@ -391,16 +391,17 @@ begin
       join app_students st on st.id = p.sid
       join app_courses co on co.id = e.v and co.year = st.year
        and case when st.gender = 'M' then co.seats_m else co.seats_f end > 0
-    ), '[]'::jsonb);
+    ), '[]'::jsonb)
+  where true;  -- Supabase (pg_safeupdate) rejects UPDATE/DELETE without WHERE
 
-  delete from app_results;
+  delete from app_results where true;
   insert into app_results (year, track, data)
   select (yr.key)::int, t.key, t.value
   from jsonb_each(coalesce(p_state->'results', '{}'::jsonb)) yr,
        jsonb_each(case when jsonb_typeof(yr.value) = 'object' then yr.value else '{}'::jsonb end) t
   where t.key in ('M', 'F') and jsonb_typeof(t.value) = 'object' and yr.key in ('3', '6');
 
-  delete from app_log;
+  delete from app_log where true;
   insert into app_log (at, usr, ar, en)
   select (e.v->>'at')::bigint, e.v->>'user', e.v->>'ar', e.v->>'en'
   from jsonb_array_elements(coalesce(p_state->'log', '[]'::jsonb)) with ordinality as e(v, ord)
