@@ -80,6 +80,7 @@ h4{margin:16px 0 6px;font-size:15px;color:var(--pri-d)}
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast"></div>
+<script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -91,6 +92,9 @@ ar:{
 app:'تسجيل المقررات الاختيارية',sub:'النواة الأكاديمية · نموذج تجريبي',
 proto:'للنموذج التجريبي فقط: البيانات محفوظة في هذا المتصفح، والمصادقة محلية. عند الانتقال للنظام الفعلي يلزم: مصادقة مركزية (SSO/نفاذ)، قاعدة بيانات على الخادم، صلاحيات على مستوى الخادم، وسجل تدقيق غير قابل للتعديل.',
 username:'اسم المستخدم (الرقم الجامعي للطالب)',password:'كلمة المرور',login:'دخول',logout:'خروج',langBtn:'English',
+errNet:'تعذّر الاتصال بالخادم، تحقق من الإنترنت وأعد المحاولة',errServer:'حدث خطأ في الخادم، أعد المحاولة',adminNotSetRemote:'لم تُعيَّن كلمة مرور المدير بعد في قاعدة البيانات (انظر دليل الإعداد).',
+protoRemote:'للنموذج التجريبي فقط: البيانات محفوظة في قاعدة Supabase مشتركة والدخول عبر دوال خادم مخصّصة. عند الانتقال للنظام الفعلي يلزم: الدخول الموحد (SSO/نفاذ)، سياسات خصوصية وحفظ نسخ احتياطية، وسجل تدقيق غير قابل للتعديل.',
+sync_saved:'✓ تم الحفظ',sync_saving:'جارٍ الحفظ…',sync_pending:'تغييرات غير محفوظة',sync_error:'فشل الحفظ',sync_conflict:'تعارض',syncConflict:'تغيّرت البيانات من جلسة أخرى، أُعيد تحميلها. أعد تطبيق آخر تعديل.',syncError:'فشل حفظ التغييرات على الخادم. سيُعاد المحاولة عند أي تعديل.',sessionExpired:'انتهت الجلسة، سجّل الدخول من جديد',loading:'جارٍ التحميل…',
 setupLink:'إعداد حساب المدير (أول مرة)',setupTitle:'إنشاء كلمة مرور المدير',confirmPw:'تأكيد كلمة المرور',adminNotSet:'لم يُعدّ حساب المدير بعد. استخدم «إعداد حساب المدير».',errPwMatch:'كلمتا المرور غير متطابقتين',errPwLen:'كلمة المرور 6 أحرف على الأقل',oldAdminPw:'كلمة المرور الحالية',errAdminOld:'كلمة المرور الحالية غير صحيحة',
 errLogin:'اسم المستخدم أو كلمة المرور غير صحيحة',errNotListed:'هذا الرقم غير مدرج في قائمة الطلاب',errNotElig:'غير مصرّح لك بالتسجيل في المقررات الاختيارية',errLocked:'محاولات كثيرة، أعد المحاولة بعد {0} ثانية',
 admin:'مدير التسجيل',student:'طالب',
@@ -143,6 +147,9 @@ en:{
 app:'Elective Course Registration',sub:'Academic Core · Prototype',
 proto:'Prototype only: data is stored in this browser and authentication is local. For the real system you need: central authentication (SSO), a server-side database, server-enforced permissions and an immutable audit log.',
 username:'Username (student university ID)',password:'Password',login:'Sign in',logout:'Sign out',langBtn:'العربية',
+errNet:'Cannot reach the server. Check your connection and retry.',errServer:'Server error, please retry.',adminNotSetRemote:'The admin password has not been set in the database yet (see the setup guide).',
+protoRemote:'Prototype only: data lives in a shared Supabase database and sign-in uses dedicated server functions. For the real system you need: central SSO, privacy policies and backups, and an immutable audit log.',
+sync_saved:'✓ Saved',sync_saving:'Saving…',sync_pending:'Unsaved changes',sync_error:'Save failed',sync_conflict:'Conflict',syncConflict:'Data was changed from another session and has been reloaded. Please re-apply your last edit.',syncError:'Could not save changes to the server. It will retry on the next edit.',sessionExpired:'Session expired, please sign in again',loading:'Loading…',
 setupLink:'Set up admin account (first time)',setupTitle:'Create admin password',confirmPw:'Confirm password',adminNotSet:'The admin account is not set up yet. Use "Set up admin account".',errPwMatch:'Passwords do not match',errPwLen:'Password must be at least 6 characters',oldAdminPw:'Current password',errAdminOld:'Current password is incorrect',
 errLogin:'Invalid username or password',errNotListed:'This ID is not in the student list',errNotElig:'You are not authorized to register for electives',errLocked:'Too many attempts, retry in {0}s',
 admin:'Registration Admin',student:'Student',
@@ -196,12 +203,79 @@ ratio:'{0} / {1}'
 const KEY='nawat_electives_v1';
 const YEARS=[3,6];
 function fresh(){return{admin:{user:'admin',hash:null},years:{3:{open:false,published:false,requireAll:true},6:{open:false,published:false,requireAll:true}},courses:[],students:[],prefs:{},results:{3:{},6:{}},stale:{3:false,6:false},log:[]};}
-let S=load();
+const CFG=window.APP_CONFIG||{};
+const REMOTE=!!(CFG.supabaseUrl&&CFG.supabaseKey); // false = local-only demo mode (data in this browser)
+let S=REMOTE?fresh():load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();return Object.assign(f,o);}}catch(e){}return fresh();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Storage error',1);}}
+function save(){
+  if(REMOTE){if(UI.user&&UI.user.role==='admin')schedulePush();return;} // students never write the shared state directly
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Storage error',1);}
+}
 const UI={lang:localStorage.getItem('nawat_lang')||'ar',user:null,tab:'dash',year:3,q:'',gf:'all',sf:'all',draft:null,fails:0,lockUntil:0};
 try{const u=sessionStorage.getItem('nawat_user');if(u)UI.user=JSON.parse(u);}catch(e){}
 const t=(k,...a)=>{let s=(T[UI.lang][k]!==undefined?T[UI.lang][k]:(T.en[k]!==undefined?T.en[k]:k));a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v);});return s;};
+
+/* ============ remote (Supabase RPC) ============ */
+async function rpc(fn,args){
+  const h={apikey:CFG.supabaseKey,'Content-Type':'application/json'};
+  if(/^eyJ/.test(CFG.supabaseKey))h.Authorization='Bearer '+CFG.supabaseKey; // legacy JWT anon key
+  let r;
+  try{r=await fetch(CFG.supabaseUrl.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})});}
+  catch(e){const er=new Error('network');er.network=true;throw er;}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok){const m=(j&&(j.message||j.hint||j.error))||txt||('HTTP '+r.status);const er=new Error(m);er.unauthorized=/unauthorized/i.test(m);throw er;}
+  return j;
+}
+const tok=()=>UI.user&&UI.user.token;
+async function loadAdmin(){
+  const d=await rpc('app_admin_get',{p_token:tok()});
+  const f=fresh();
+  f.years=Object.assign(f.years,d.years||{});f.stale=Object.assign(f.stale,d.stale||{});
+  f.courses=d.courses||[];f.students=d.students||[];f.prefs=d.prefs||{};
+  f.results=Object.assign({3:{},6:{}},d.results||{});f.log=d.log||[];
+  S=f;UI.ver=d.version;
+}
+async function loadStudent(){
+  const d=await rpc('app_student_get',{p_token:tok()});
+  const f=fresh(),st=d.student;
+  f.students=[st];f.courses=d.courses||[];f.years[st.year]=Object.assign({},f.years[st.year],d.config);
+  if(d.prefs)f.prefs[st.id]=d.prefs;
+  if(d.result)f.results[st.year]={[st.gender]:d.result};
+  S=f;
+}
+const loadState=()=>UI.user.role==='admin'?loadAdmin():loadStudent();
+function clearSession(){UI.user=null;UI.draft=null;try{sessionStorage.removeItem('nawat_user');}catch(e){}S=fresh();}
+function forceLogout(){clearSession();UI.loading=false;render();toast(t('sessionExpired'),1);}
+let pushTimer=null,pushing=false;
+function setSync(s){UI.sync=s;const el=document.getElementById('syncb');if(el){el.textContent=t('sync_'+s);el.className='badge '+({saved:'ok',saving:'warn',pending:'warn',error:'bad',conflict:'bad'}[s]||'');}}
+function schedulePush(){setSync('pending');clearTimeout(pushTimer);pushTimer=setTimeout(push,600);}
+async function push(){
+  if(pushing){UI.again=true;return;}
+  pushing=true;UI.again=false;setSync('saving');
+  try{
+    const st={years:S.years,stale:S.stale,courses:S.courses,results:S.results,log:S.log,
+      students:S.students.map(s=>({id:s.id,year:s.year,nameAr:s.nameAr,nameEn:s.nameEn,gender:s.gender,gpa:s.gpa,eligible:s.eligible}))};
+    const r=await rpc('app_admin_put',{p_token:tok(),p_expected:UI.ver,p_state:st});
+    if(r.error==='conflict'){await loadAdmin();setSync('saved');toast(t('syncConflict'),1);render();}
+    else{
+      UI.ver=r.version;
+      const pend=S.students.filter(s=>s.setPw);
+      for(let i=0;i<pend.length;i+=10){const ch=pend.slice(i,i+10);
+        await rpc('app_admin_set_pws',{p_token:tok(),p_items:ch.map(s=>({id:s.id,pw:s.setPw}))});
+        ch.forEach(s=>{s.initPw=s.setPw;delete s.setPw;});}
+      setSync(UI.again?'pending':'saved');
+    }
+  }catch(e){if(e.unauthorized)forceLogout();else{setSync('error');toast(t('syncError'),1);}}
+  pushing=false;
+  if(UI.again)schedulePush();
+}
+async function refreshPrefs(){
+  if(!REMOTE||!UI.user||UI.user.role!=='admin')return;
+  const p=await rpc('app_admin_prefs',{p_token:tok()});S.prefs=p||{};
+  YEARS.forEach(y=>{const r=S.results[y]||{};const run=Math.max(0,...['M','F'].map(k=>r[k]?r[k].runAt:0));
+    if(run&&studentsOf(y).some(s=>S.prefs[s.id]&&S.prefs[s.id].updatedAt>run))S.stale[y]=true;});
+}
+const protoNote=()=>t(REMOTE?'protoRemote':'proto');
 
 /* ============ utils ============ */
 const $=s=>document.querySelector(s);
@@ -272,8 +346,10 @@ function render(){
   document.documentElement.lang=UI.lang;document.documentElement.dir=UI.lang==='ar'?'rtl':'ltr';document.title=t('app');
   const app=$('#app');
   if(!UI.user){app.innerHTML=loginView();return;}
+  if(UI.loading){app.innerHTML=topbar()+`<div class="wrap"><div class="card muted">${t('loading')}</div></div>`;return;}
   if(UI.user.role==='student'&&!getS(UI.user.id)){logout();return;}
   app.innerHTML=UI.user.role==='admin'?adminView():studentView();
+  if(REMOTE&&UI.user.role==='admin')setSync(UI.sync||'saved');
 }
 function topbar(extra){
   return `<div class="top"><h1>${t('app')}<small>${t('sub')}</small></h1>${extra||''}<button class="btn ghost sm" data-act="lang">${t('langBtn')}</button></div>`;
@@ -299,15 +375,15 @@ function loginView(){
    <div class="err" id="lerr"></div>
    <button class="btn" style="width:100%">${t('login')}</button>
   </form>
-  ${S.admin.hash===null?`<div style="margin-top:14px;text-align:center"><button class="btn sec sm" type="button" data-act="setupStart">${t('setupLink')}</button></div>`:''}
-  </div><div class="note">${t('proto')}</div></div>`;
+  ${(!REMOTE&&S.admin.hash===null)?`<div style="margin-top:14px;text-align:center"><button class="btn sec sm" type="button" data-act="setupStart">${t('setupLink')}</button></div>`:''}
+  </div><div class="note">${protoNote()}</div></div>`;
 }
 
 /* ---- admin ---- */
 function adminView(){
   const tabs=[['dash','tDash'],['courses','tCourses'],['students','tStudents'],['alloc','tAlloc'],['settings','tSettings'],['log','tLog']];
-  let h=topbar(`<span class="who">${t('admin')}</span><button class="btn ghost sm" data-act="logout">${t('logout')}</button>`);
-  h+=`<div class="wrap"><div class="note">${t('proto')}</div><div class="nav">${tabs.map(x=>`<button class="${UI.tab===x[0]?'on':''}" data-act="tab" data-v="${x[0]}">${t(x[1])}</button>`).join('')}</div>`;
+  let h=topbar(`${REMOTE?'<span id="syncb" class="badge"></span>':''}<span class="who">${t('admin')}</span><button class="btn ghost sm" data-act="logout">${t('logout')}</button>`);
+  h+=`<div class="wrap"><div class="note">${protoNote()}</div><div class="nav">${tabs.map(x=>`<button class="${UI.tab===x[0]?'on':''}" data-act="tab" data-v="${x[0]}">${t(x[1])}</button>`).join('')}</div>`;
   if(['dash','courses','students','alloc'].includes(UI.tab))h+=`<div class="pills"><span class="muted">${t('yearW')}:</span>${YEARS.map(y=>`<button class="${UI.year===y?'on':''}" data-act="year" data-v="${y}">${t('year',y)}</button>`).join('')}</div>`;
   h+=({dash:dashView,courses:coursesView,students:studentsView,alloc:allocView,settings:settingsView,log:logView})[UI.tab]();
   return h+'</div>';
@@ -409,7 +485,7 @@ function openStudentModal(s){
     if(!fd.nameAr.trim()&&!fd.nameEn.trim())return t('errName');
     const o={nameAr:fd.nameAr.trim(),nameEn:fd.nameEn.trim(),gender:fd.gender,gpa,eligible:!!fd.eligible,year:parseInt(fd.year,10)};
     if(s){const oy=s.year;Object.assign(s,o);if(oy!==s.year){delete S.prefs[s.id];touch(oy);}logA('تعديل طالب '+id,'Edited student '+id);}
-    else{let pw=(fd.pw||'').trim();if(pw&&pw.length<4)return t('errPw');if(!pw)pw=rndPw();S.students.push(Object.assign({id,pwHash:await H(pw),initPw:pw},o));logA('إضافة طالب '+id,'Added student '+id);toast(t('newPwIs',id,pw));}
+    else{let pw=(fd.pw||'').trim();if(pw&&pw.length<4)return t('errPw');if(!pw)pw=rndPw();S.students.push(Object.assign({id,pwHash:await H(pw),initPw:pw,setPw:pw},o));logA('إضافة طالب '+id,'Added student '+id);toast(t('newPwIs',id,pw));}
     touch(o.year);save();render();return true;
   }});
 }
@@ -549,8 +625,8 @@ async function importRows(rows){
     const elig=o.eligible===undefined||o.eligible===''||/^(1|y|yes|true|نعم|ن)$/i.test(o.eligible);
     const yr=parseInt(o.year,10);const year=YEARS.includes(yr)?yr:UI.year;
     const ex=getS(id);
-    if(ex){Object.assign(ex,{nameAr:ar||ex.nameAr,nameEn:en||ex.nameEn,gender:g,gpa,eligible:elig,year});if(o.password&&o.password.length>=4){ex.pwHash=await H(o.password);ex.initPw=o.password;}rep.upd++;}
-    else{const pw=(o.password&&o.password.length>=4)?o.password:rndPw();S.students.push({id,nameAr:ar,nameEn:en,gender:g,gpa,eligible:elig,year,pwHash:await H(pw),initPw:pw});rep.add++;}
+    if(ex){Object.assign(ex,{nameAr:ar||ex.nameAr,nameEn:en||ex.nameEn,gender:g,gpa,eligible:elig,year});if(o.password&&o.password.length>=4){ex.pwHash=await H(o.password);ex.initPw=o.password;ex.setPw=o.password;}rep.upd++;}
+    else{const pw=(o.password&&o.password.length>=4)?o.password:rndPw();S.students.push({id,nameAr:ar,nameEn:en,gender:g,gpa,eligible:elig,year,pwHash:await H(pw),initPw:pw,setPw:pw});rep.add++;}
   }
   YEARS.forEach(touch);logA(`استيراد طلاب (${rep.add} جديد، ${rep.upd} محدّث)`,`Imported students (${rep.add} new, ${rep.upd} updated)`);save();render();
   showInfo(t('impTitle'),`<p>${t('impAdded',rep.add)} · ${t('impUpd',rep.upd)} · ${t('impRej',rep.rej.length)}</p>${rep.rej.length?'<ul>'+rep.rej.slice(0,50).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}<p class="muted">${t('creds')}: ${t('tStudents')} → ${t('creds')}</p>`);
@@ -577,15 +653,36 @@ async function loadDemo(){
   const pw=await H('1234');let n=0;const now=Date.now();
   YEARS.forEach(y=>{const total=y===3?32:24;for(let i=0;i<total;i++){const g=i%2===0?'M':'F';const k=Math.floor(i/2);const fm=fam[(i*3+y)%fam.length];
     const first=g==='M'?[mA[k%mA.length],mE[k%mE.length]]:[fA[k%fA.length],fE[k%fE.length]];n++;
-    S.students.push({id:String(4410000+n),nameAr:first[0]+' '+fm[0],nameEn:first[1]+' '+fm[1],gender:g,gpa:Math.round((2.6+Math.random()*2.35)*100)/100,eligible:i%13!==12,year:y,pwHash:pw,initPw:'1234'});}});
-  S.students.forEach((s,i)=>{if(!s.eligible||i%5===4)return;const av=availableFor(s).map(c=>c.id).sort(()=>Math.random()-.5);const at=now-Math.floor(Math.random()*3*86400000);S.prefs[s.id]={rank:av,submittedAt:at,updatedAt:at};});
+    S.students.push({id:String(4410000+n),nameAr:first[0]+' '+fm[0],nameEn:first[1]+' '+fm[1],gender:g,gpa:Math.round((2.6+Math.random()*2.35)*100)/100,eligible:i%13!==12,year:y,pwHash:pw,initPw:'1234',setPw:'1234'});}});
+  if(!REMOTE)S.students.forEach((s,i)=>{if(!s.eligible||i%5===4)return;const av=availableFor(s).map(c=>c.id).sort(()=>Math.random()-.5);const at=now-Math.floor(Math.random()*3*86400000);S.prefs[s.id]={rank:av,submittedAt:at,updatedAt:at};});
   S.years[3].open=true;S.years[6].open=true;logA('تحميل بيانات تجريبية','Loaded demo data');save();render();toast('OK');
 }
 
 /* ============ auth ============ */
-function logout(){UI.user=null;UI.draft=null;try{sessionStorage.removeItem('nawat_user');}catch(e){}render();}
+async function logout(){
+  if(REMOTE&&UI.user&&UI.user.token){
+    if(UI.user.role==='admin'&&UI.sync==='pending'){clearTimeout(pushTimer);await push();}
+    rpc('app_logout',{p_token:UI.user.token}).catch(()=>{});
+    clearSession();
+  }else{UI.user=null;UI.draft=null;try{sessionStorage.removeItem('nawat_user');}catch(e){}}
+  render();
+}
+async function doLoginRemote(u,p){
+  const msg=m=>{const e=$('#lerr');if(e)e.textContent=m;};
+  msg('');let r;
+  try{r=await rpc('app_login',{p_user:u,p_pw:p});}catch(e){return msg(t(e.network?'errNet':'errServer'));}
+  if(r.error)return msg(({invalid:t('errLogin'),not_listed:t('errNotListed'),not_eligible:t('errNotElig'),locked:t('errLocked',r.wait),admin_not_set:t('adminNotSetRemote')})[r.error]||t('errLogin'));
+  UI.user={role:r.role,id:r.id,token:r.token};UI.draft=null;UI.tab='dash';UI.sync='saved';
+  try{sessionStorage.setItem('nawat_user',JSON.stringify(UI.user));}catch(e){}
+  UI.loading=true;render();
+  try{await loadState();}
+  catch(e){clearSession();UI.loading=false;render();msg(t(e.network?'errNet':'errServer'));return;}
+  UI.loading=false;render();
+}
 async function doLogin(u,p){
-  u=u.trim();const err=m=>{$('#lerr').textContent=m;};
+  u=u.trim();
+  if(REMOTE)return doLoginRemote(u,p);
+  const err=m=>{$('#lerr').textContent=m;};
   const now=Date.now();if(now<UI.lockUntil)return err(t('errLocked',Math.ceil((UI.lockUntil-now)/1000)));
   const fail=m=>{if(++UI.fails>=5){UI.lockUntil=Date.now()+30000;UI.fails=0;}err(m);};
   if(u.toLowerCase()===S.admin.user){
@@ -616,31 +713,42 @@ const ACT={
   addStudent(){openStudentModal();},
   editStudent(d){openStudentModal(getS(d.id));},
   delStudent(d){confirmBox(t('confDelStudent'),()=>{const s=getS(d.id);S.students=S.students.filter(x=>x.id!==d.id);delete S.prefs[d.id];touch(s.year);logA('حذف طالب '+d.id,'Deleted student '+d.id);save();render();});},
-  async resetPw(d){const pw=rndPw(),s=getS(d.id);s.pwHash=await H(pw);s.initPw=pw;logA('إعادة تعيين كلمة مرور '+d.id,'Password reset '+d.id);save();showInfo(t('resetPw'),`<p style="font-size:18px">${esc(t('newPwIs',d.id,pw))}</p>`);},
+  async resetPw(d){const pw=rndPw(),s=getS(d.id);s.pwHash=await H(pw);s.initPw=pw;s.setPw=pw;logA('إعادة تعيين كلمة مرور '+d.id,'Password reset '+d.id);save();showInfo(t('resetPw'),`<p style="font-size:18px">${esc(t('newPwIs',d.id,pw))}</p>`);},
   enAll(){studentsOf(UI.year).forEach(s=>s.eligible=true);touch(UI.year);save();render();},
   disAll(){studentsOf(UI.year).forEach(s=>s.eligible=false);touch(UI.year);save();render();},
   import:doImport,pickImport(){pickFile('.csv,.xlsx,.xls,.txt',f=>{mclose();readImport(f);});},
   template(){const rows=[['University ID','Name','English name','Gender','GPA','Authorized','Year','Password'],['4410001','محمد أحمد','Mohammed Ahmed','M','4.12','yes',String(UI.year),''],['4410002','سارة خالد','Sarah Khalid','F','3.85','yes',String(UI.year),'']];download('students-template.csv',new Blob([csvOf(rows)],{type:'text/csv;charset=utf-8'}));},
   creds(){const rows=[[t('hSid'),t('hName'),t('hYear'),t('initPwNote')]];studentsOf(UI.year).forEach(s=>{if(s.initPw)rows.push([s.id,nm(s),s.year,s.initPw]);});saveSheets('credentials-year'+UI.year,[{name:'Credentials',rows}]);logA('تصدير بيانات الدخول','Exported credentials');save();},
-  run(){
+  async run(){
     const y=UI.year,sc=$('#scopeSel').value,trs=sc==='B'?['M','F']:[sc];
+    if(REMOTE){try{await refreshPrefs();}catch(e){if(e.unauthorized)return forceLogout();return toast(t(e.network?'errNet':'errServer'),1);}} // use the very latest student preferences
     const go=()=>{trs.forEach(tr=>{S.results[y][tr]=allocate(y,tr);});S.stale[y]=false;logA(`تشغيل الفرز للسنة ${y} (${sc})`,`Ran allocation year ${y} (${sc})`);save();render();toast(t('ran'));};
     if(trs.some(tr=>S.results[y][tr]))confirmBox(t('confRun'),go);else go();
   },
   exportX:exportResults,
   clearRes(){confirmBox(t('confClear'),()=>{S.results[UI.year]={};S.stale[UI.year]=false;logA('مسح النتائج','Cleared results');save();render();});},
   dlBackup(){download('electives-backup.json',new Blob([JSON.stringify(S)],{type:'application/json'}));},
-  restore(){pickFile('.json',f=>{const fr=new FileReader();fr.onload=()=>{try{S=Object.assign(fresh(),JSON.parse(fr.result));save();render();toast(t('restored'));}catch(e){toast('Invalid file',1);}};fr.readAsText(f);});},
+  restore(){pickFile('.json',f=>{const fr=new FileReader();fr.onload=()=>{try{S=Object.assign(fresh(),JSON.parse(fr.result));if(REMOTE)S.students.forEach(s=>{if(s.initPw)s.setPw=s.initPw;});save();render();toast(t('restored'));}catch(e){toast('Invalid file',1);}};fr.readAsText(f);});},
   demo(){confirmBox(t('confDemo'),loadDemo);},
-  reset(){confirmBox(t('confReset'),()=>{S=fresh();save();logout();});},
-  chpw(){modal({title:t('changePw'),body:`<div class="fg"><label>${t('oldPw')}</label><input type="password" name="o"></div><div class="fg"><label>${t('newPw')}</label><input type="password" name="n"></div>`,onSubmit:async fd=>{const s=getS(UI.user.id);if((await H(fd.o))!==s.pwHash)return t('errOldPw');if(fd.n.length<4)return t('errPw');s.pwHash=await H(fd.n);s.initPw='';save();toast(t('pwSaved'));return true;}});},
+  reset(){confirmBox(t('confReset'),()=>{S=fresh();save();if(REMOTE)render();else logout();});},
+  chpw(){modal({title:t('changePw'),body:`<div class="fg"><label>${t('oldPw')}</label><input type="password" name="o"></div><div class="fg"><label>${t('newPw')}</label><input type="password" name="n"></div>`,onSubmit:async fd=>{
+    if(REMOTE){if(fd.n.length<4)return t('errPw');let r;try{r=await rpc('app_student_change_pw',{p_token:tok(),p_old:fd.o,p_new:fd.n});}catch(x){if(x.unauthorized){forceLogout();return true;}return t(x.network?'errNet':'errServer');}
+      if(r.error==='old')return t('errOldPw');if(r.error)return t('errPw');toast(t('pwSaved'));return true;}
+    const s=getS(UI.user.id);if((await H(fd.o))!==s.pwHash)return t('errOldPw');if(fd.n.length<4)return t('errPw');s.pwHash=await H(fd.n);s.initPw='';save();toast(t('pwSaved'));return true;}});},
   rkAdd(d){if(!UI.draft.includes(d.id))UI.draft.push(d.id);render();},
   rkRm(d){UI.draft.splice(+d.i,1);render();},
   rkUp(d){const i=+d.i,a=UI.draft;[a[i-1],a[i]]=[a[i],a[i-1]];render();},
   rkDn(d){const i=+d.i,a=UI.draft;[a[i+1],a[i]]=[a[i],a[i+1]];render();},
-  rkSave(){
+  async rkSave(){
     const s=getS(UI.user.id),cfg=S.years[s.year],av=availableFor(s);
-    const e=$('#rerr');if(!S.years[s.year].open){e.textContent=t('closedMsg');return;}
+    const e=$('#rerr');
+    if(REMOTE){ // the server re-validates everything (open/closed, available courses, ranking rules) and stamps the time
+      let r;try{r=await rpc('app_student_submit',{p_token:tok(),p_rank:UI.draft});}
+      catch(x){if(x.unauthorized)return forceLogout();e.textContent=t(x.network?'errNet':'errServer');return;}
+      if(r.error){e.textContent=r.error==='closed'?t('closedMsg'):r.error==='need_all'?t('errNeedAll',r.n):t('errNeedOne');
+        if(r.error==='closed'){try{await loadStudent();render();}catch(x){}}return;}
+      S.prefs[s.id]={rank:r.rank,submittedAt:r.submittedAt,updatedAt:r.updatedAt};UI.draft=r.rank.slice();toast(t('savedOk'));render();return;}
+    if(!S.years[s.year].open){e.textContent=t('closedMsg');return;}
     if(!UI.draft.length){e.textContent=t('errNeedOne');return;}
     if(cfg.requireAll&&UI.draft.length<av.length){e.textContent=t('errNeedAll',av.length);return;}
     const now=Date.now(),old=S.prefs[s.id];
@@ -669,6 +777,15 @@ document.addEventListener('submit',async e=>{
     if(f.p.value.length<6){$('#serr').textContent=t('errPwLen');return;}
     if(f.p.value!==f.p2.value){$('#serr').textContent=t('errPwMatch');return;}
     S.admin.hash=await H(f.p.value);logA('إعداد حساب المدير','Admin account set up');save();UI.setup=false;toast(t('pwSaved'));render();return;}
+  if(f.dataset.form==='adminpw'&&REMOTE){
+    const pe=$('#perr');pe.textContent='';
+    if(f.p.value.length<6){pe.textContent=t('errPwLen');return;}
+    if(f.p.value!==f.p2.value){pe.textContent=t('errPwMatch');return;}
+    let r;try{r=await rpc('app_admin_change_pw',{p_token:tok(),p_old:f.o.value,p_new:f.p.value});}
+    catch(x){if(x.unauthorized){forceLogout();return;}pe.textContent=t(x.network?'errNet':'errServer');return;}
+    if(r.error==='old'){pe.textContent=t('errAdminOld');return;}
+    if(r.error){pe.textContent=t('errPwLen');return;}
+    f.reset();toast(t('pwSaved'));return;}
   if(f.dataset.form==='adminpw'){
     if((await H(f.o.value))!==S.admin.hash){$('#perr').textContent=t('errAdminOld');return;}
     if(f.p.value.length<6){$('#perr').textContent=t('errPwLen');return;}
@@ -680,7 +797,25 @@ document.addEventListener('submit',async e=>{
     if(r===true)mclose();else if(typeof r==='string'){$('#merr').textContent=r;}
   }
 });
-render();
+/* ============ boot ============ */
+window.addEventListener('beforeunload',e=>{if(REMOTE&&UI.user&&UI.user.role==='admin'&&(UI.sync==='pending'||UI.sync==='saving')){e.preventDefault();e.returnValue='';}});
+document.addEventListener('visibilitychange',async()=>{ // students: pick up open/close/publish changes when they come back to the tab
+  if(document.hidden||!REMOTE||!UI.user||UI.loading||UI.user.role!=='student')return;
+  try{await loadStudent();render();}catch(e){if(e.unauthorized)forceLogout();}
+});
+setInterval(async()=>{ // admin: see new student submissions without reloading
+  if(!REMOTE||!UI.user||UI.user.role!=='admin'||modalCfg||pushing||UI.loading||UI.sync!=='saved')return;
+  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+  if(!['dash','students'].includes(UI.tab))return;
+  try{await refreshPrefs();render();}catch(e){if(e.unauthorized)forceLogout();}
+},20000);
+(async function boot(){
+  if(REMOTE&&UI.user){
+    if(!UI.user.token){clearSession();}
+    else{UI.loading=true;render();try{await loadState();}catch(e){clearSession();}UI.loading=false;}
+  }
+  render();
+})();
 })();
 </script>
 </body>
