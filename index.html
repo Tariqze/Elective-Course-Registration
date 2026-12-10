@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل المقررات الاختيارية | Elective Registration</title>
+<style>
+:root{--pri:#0f6b6b;--pri-d:#0a4f4f;--pri-l:#e3f1f1;--ink:#1c2b36;--mut:#5f7381;--bg:#f2f6f7;--card:#fff;--line:#dbe4e8;--ok:#1e8e5a;--warn:#c98200;--bad:#c0392b;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--pri-d);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1}
+.top small{opacity:.8;display:block;font-weight:400;font-size:12px}
+.top .who{font-size:13px;opacity:.9}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card h2,.card h3{margin:0 0 10px;font-size:17px}
+.card h3{font-size:15px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat{background:var(--pri-l);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:24px;color:var(--pri-d)}
+.stat span{font-size:13px;color:var(--mut)}
+.btn{border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:14px}
+.btn:hover{background:var(--pri-d)}
+.btn.sec{background:#fff;color:var(--pri)}
+.btn.sec:hover{background:var(--pri-l)}
+.btn.bad{background:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
+.nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pills{display:flex;gap:6px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.pills button{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:20px;padding:4px 16px;cursor:pointer}
+.pills button.on{background:var(--pri);color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{background:#f7fafb;color:var(--mut);font-weight:600;white-space:nowrap}
+.tw{overflow-x:auto}
+.badge{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;background:#e8eef1;color:var(--mut)}
+.badge.ok{background:#dff3e8;color:var(--ok)}.badge.warn{background:#fff1d1;color:var(--warn)}.badge.bad{background:#fbe0dc;color:var(--bad)}.badge.pri{background:var(--pri-l);color:var(--pri-d)}
+.note{padding:10px 12px;border-radius:8px;background:#fff8e1;border:1px solid #f0dc9b;font-size:13px;margin-bottom:12px}
+.note.info{background:#eaf4f8;border-color:#bcd9e5}
+.note.bad{background:#fdecea;border-color:#f0b9b2}
+.note.ok{background:#e6f5ec;border-color:#b5dfc6}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--pri-l);border-color:var(--pri)}
+.fg{margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--ink)}
+.sw input{width:18px;height:18px}
+.login{max-width:420px;margin:7vh auto 0}
+.login .card{padding:24px}
+.err{color:var(--bad);font-size:13px;margin:6px 0;min-height:18px}
+#modal .ov{position:fixed;inset:0;background:rgba(15,30,40,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:50}
+#modal .box{background:#fff;border-radius:var(--r);padding:20px;width:100%;max-width:520px}
+#modal .box.wide{max-width:760px}
+#modal h3{margin:0 0 14px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center}
+#toast div{background:#1c2b36;color:#fff;padding:9px 18px;border-radius:8px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast div.bad{background:var(--bad)}
+.ccard{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ccard .i{flex:1;min-width:200px}
+.rk{display:flex;align-items:center;gap:10px;border:1px solid var(--pri);background:var(--pri-l);border-radius:10px;padding:9px 12px;margin-bottom:8px}
+.rk .n{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.rk .i{flex:1}
+.muted{color:var(--mut);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.two,.row2{grid-template-columns:1fr}}
+h4{margin:16px 0 6px;font-size:15px;color:var(--pri-d)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============ i18n ============ */
+const T={
+ar:{
+app:'تسجيل المقررات الاختيارية',sub:'النواة الأكاديمية · نموذج تجريبي',
+proto:'للنموذج التجريبي فقط: البيانات محفوظة في هذا المتصفح، والمصادقة محلية. عند الانتقال للنظام الفعلي يلزم: مصادقة مركزية (SSO/نفاذ)، قاعدة بيانات على الخادم، صلاحيات على مستوى الخادم، وسجل تدقيق غير قابل للتعديل.',
+username:'اسم المستخدم (الرقم الجامعي للطالب)',password:'كلمة المرور',login:'دخول',logout:'خروج',langBtn:'English',
+adminHint:'أول دخول للمدير: admin / admin123 — يُرجى تغييرها من الإعدادات.',
+errLogin:'اسم المستخدم أو كلمة المرور غير صحيحة',errNotListed:'هذا الرقم غير مدرج في قائمة الطلاب',errNotElig:'غير مصرّح لك بالتسجيل في المقررات الاختيارية',errLocked:'محاولات كثيرة، أعد المحاولة بعد {0} ثانية',
+admin:'مدير التسجيل',student:'طالب',
+tDash:'لوحة المتابعة',tCourses:'المقررات',tStudents:'الطلاب',tAlloc:'الفرز والنتائج',tSettings:'الإعدادات',tLog:'السجل',
+year:'السنة {0}',yearW:'السنة الدراسية',
+trkM:'طلاب',trkF:'طالبات',trkB:'الطلاب والطالبات',
+critGpa:'المعدل التراكمي',critTime:'الأسبقية في التقديم',critBoth:'المعدل + الأسبقية',critNone:'بلا مفاضلة',
+cCount:'المقررات',sCount:'الطلاب',sElig:'المصرّح لهم',sSub:'قدّموا رغباتهم',sNot:'لم يقدّموا',sAlloc:'تم فرزهم',
+regOpen:'فتح التسجيل للطلاب',reqAll:'إلزام الطالب بترتيب جميع المقررات المتاحة له',pubRes:'إظهار النتائج للطلاب',
+stale:'تنبيه: تغيّرت بيانات (مقررات/طلاب/رغبات) بعد آخر فرز. أعد الفرز قبل الاعتماد.',
+demandT:'الطلب على المقررات (الخيار الأول) مقابل المقاعد',seatsW:'المقاعد',firstW:'الخيار الأول',
+addCourse:'إضافة مقرر',editCourse:'تعديل مقرر',code:'رمز المقرر',nameAr:'الاسم بالعربية',nameEn:'الاسم بالإنجليزية',track:'الشطر',seatsM:'مقاعد الطلاب',seatsF:'مقاعد الطالبات',crit:'المفاضلة',wGpa:'وزن المعدل % (الباقي للأسبقية)',actions:'إجراءات',
+edit:'تعديل',del:'حذف',save:'حفظ',cancel:'إلغاء',close:'إغلاق',
+errCode:'رمز المقرر مطلوب ومتفرد ضمن السنة',errName:'اسم المقرر مطلوب',errSeats:'عدد المقاعد يجب أن يكون رقمًا صحيحًا أكبر من صفر',
+confDelCourse:'حذف المقرر؟ سيُزال من رغبات الطلاب وستُمسح نتائج الفرز لهذه السنة.',noCourses:'لا توجد مقررات بعد',
+addStudent:'إضافة طالب',editStudent:'تعديل طالب',sid:'الرقم الجامعي',gender:'الجنس / الشطر',male:'ذكر',female:'أنثى',gpa:'المعدل التراكمي (من 5)',eligible:'مصرّح له بالتسجيل',
+errSid:'الرقم الجامعي مطلوب ومتفرد',errGpa:'المعدل يجب أن يكون بين 0 و5',errPw:'كلمة المرور 4 أحرف على الأقل',
+import:'استيراد (Excel/CSV)',template:'تنزيل القالب',creds:'تصدير بيانات الدخول',enAll:'تفعيل الكل',disAll:'إيقاف الكل',search:'بحث بالاسم أو الرقم…',all:'الكل',
+status:'الحالة',submitted:'قدّم',notSubmitted:'لم يقدّم',resetPw:'كلمة مرور جديدة',confDelStudent:'حذف الطالب ورغباته؟',noStudents:'لا يوجد طلاب',
+initPwNote:'كلمة المرور الأولية',pwAuto:'اتركها فارغة لتوليد كلمة مرور تلقائية',newPwIs:'كلمة المرور الجديدة للطالب {0}: {1}',
+impTitle:'نتيجة الاستيراد',impAdded:'أُضيف: {0}',impUpd:'حُدّث: {0}',impRej:'مرفوض: {0}',impRow:'سطر {0}: {1}',impNeedLib:'ملفات Excel تحتاج اتصالًا بالإنترنت لتحميل مكتبة القراءة. استخدم CSV أو اتصل بالإنترنت.',impEmpty:'الملف فارغ',impNoId:'الرقم الجامعي مفقود',impGender:'الجنس غير مفهوم',impGpa:'المعدل غير صالح',
+impHelp:'الأعمدة: الرقم الجامعي، الاسم، الاسم بالإنجليزية (اختياري)، الجنس (ذكر/أنثى)، المعدل، مصرّح (نعم/لا)، السنة (اختياري، وإلا تُستخدم السنة المحددة)، كلمة المرور (اختياري).',
+chooseFile:'اختر ملفًا',
+runAlloc:'تشغيل الفرز',scope:'نطاق الفرز',scopeAll:'الشطران (كل شطر على حدة)',confRun:'سيُستبدل الفرز السابق لهذا النطاق. متابعة؟',ran:'تم الفرز',noRun:'لم يُجرَ فرز بعد',
+exportX:'تصدير Excel (المفروزون نهائيًا)',clearRes:'مسح النتائج',confClear:'مسح نتائج هذه السنة؟',lastRun:'آخر فرز',
+seatsFilled:'{0} / {1} مقعد',pref:'الرغبة',prefGot:'الرغبة المحققة',unalloc:'غير المفروزين',reasonNoSeat:'لا مقعد في أي من رغباته',reasonNotSub:'لم يقدّم رغباته',
+warnNone:'مقرر بلا مفاضلة تجاوز الطلب عليه مقاعده؛ اعتُمدت الأسبقية في التقديم كحلّ بديل.',
+noteAlg:'آلية الفرز: قبول مؤجَّل (Deferred Acceptance) — كل شطر على حدة، يقدّم الطالب رغباته بالترتيب، وكل مقرر يحتفظ بالأفضل وفق معيار مفاضلته حتى اكتمال المقاعد. لا يُفرز الطالب أكثر من مقرر واحد في السنة.',
+pwChange:'تغيير كلمة مرور المدير',newPw:'كلمة المرور الجديدة',pwSaved:'تم تغيير كلمة المرور',
+backup:'نسخة احتياطية',dlBackup:'تنزيل نسخة (JSON)',restore:'استعادة من نسخة',restored:'تمت الاستعادة',
+demo:'بيانات تجريبية',loadDemo:'تحميل بيانات تجريبية',demoNote:'يملأ المقررات والطلاب (كلمة مرور الطلاب 1234) ورغبات لعرض النظام. يستبدل البيانات الحالية.',confDemo:'سيتم استبدال كل البيانات الحالية. متابعة؟',
+reset:'حذف كل البيانات',confReset:'حذف كل البيانات نهائيًا؟',
+log:'سجل العمليات',when:'الوقت',who:'المستخدم',what:'العملية',
+hello:'مرحبًا',yourYear:'السنة',yourTrack:'الشطر',
+closedMsg:'باب التسجيل مغلق حاليًا.',closedSub:'رغباتك المسجلة محفوظة وسيتم الفرز بعد الإغلاق.',
+openMsg:'باب التسجيل مفتوح. رتّب رغباتك من الأفضل إلى الأقل.',
+avail:'المقررات المتاحة لك',addToRank:'إضافة للترتيب',myRank:'ترتيب رغباتي',emptyRank:'لم تضف أي مقرر بعد',
+submit:'اعتماد الرغبات',savedOk:'تم حفظ رغباتك',errNeedAll:'يجب ترتيب جميع المقررات المتاحة ({0})',errNeedOne:'أضف مقررًا واحدًا على الأقل',
+subAt:'وقت أول تقديم',updAt:'آخر تعديل',noAvail:'لا توجد مقررات متاحة لشطرك حاليًا',
+resultT:'نتيجة الفرز',gotCourse:'تم قبولك في المقرر',gotPref:'(رغبتك رقم {0})',notGot:'لم يتم قبولك في أي مقرر. يُرجى مراجعة وحدة التسجيل.',resPending:'النتائج لم تُعلن بعد.',
+changePw:'تغيير كلمة المرور',oldPw:'كلمة المرور الحالية',errOldPw:'كلمة المرور الحالية غير صحيحة',
+seatsNote:'مقاعد شطرك: {0}',
+confirm:'تأكيد',yes:'نعم',no:'لا',
+sheetAlloc:'المفروزون',sheetUn:'غير المفروزين',sheetSum:'ملخص',
+hYear:'السنة / Year',hTrack:'الشطر / Track',hCode:'رمز المقرر / Code',hCourse:'المقرر / Course',hSid:'الرقم الجامعي / ID',hName:'الاسم / Name',hGpa:'المعدل / GPA',hPref:'الرغبة المحققة / Pref #',hSeats:'المقاعد / Seats',hFilled:'المفروزون / Allocated',hCrit:'المفاضلة / Criterion',hReason:'السبب / Reason',
+xlsFallback:'تعذّر تحميل مكتبة Excel (لا اتصال بالإنترنت)، صُدِّر ملف CSV بدلًا منه.',
+ratio:'{0} / {1}'
+},
+en:{
+app:'Elective Course Registration',sub:'Academic Core · Prototype',
+proto:'Prototype only: data is stored in this browser and authentication is local. For the real system you need: central authentication (SSO), a server-side database, server-enforced permissions and an immutable audit log.',
+username:'Username (student university ID)',password:'Password',login:'Sign in',logout:'Sign out',langBtn:'العربية',
+adminHint:'First admin login: admin / admin123 — please change it in Settings.',
+errLogin:'Invalid username or password',errNotListed:'This ID is not in the student list',errNotElig:'You are not authorized to register for electives',errLocked:'Too many attempts, retry in {0}s',
+admin:'Registration Admin',student:'Student',
+tDash:'Dashboard',tCourses:'Courses',tStudents:'Students',tAlloc:'Allocation & Results',tSettings:'Settings',tLog:'Log',
+year:'Year {0}',yearW:'Academic year',
+trkM:'Male',trkF:'Female',trkB:'Male & Female',
+critGpa:'Cumulative GPA',critTime:'First come, first served',critBoth:'GPA + submission time',critNone:'No competition',
+cCount:'Courses',sCount:'Students',sElig:'Authorized',sSub:'Submitted',sNot:'Not submitted',sAlloc:'Allocated',
+regOpen:'Registration open to students',reqAll:'Require students to rank all courses available to them',pubRes:'Show results to students',
+stale:'Warning: courses/students/preferences changed after the last allocation. Re-run before finalizing.',
+demandT:'Demand (first choice) vs. seats',seatsW:'Seats',firstW:'1st choice',
+addCourse:'Add course',editCourse:'Edit course',code:'Course code',nameAr:'Name (Arabic)',nameEn:'Name (English)',track:'Track',seatsM:'Male seats',seatsF:'Female seats',crit:'Selection criterion',wGpa:'GPA weight % (rest = submission time)',actions:'Actions',
+edit:'Edit',del:'Delete',save:'Save',cancel:'Cancel',close:'Close',
+errCode:'Course code is required and must be unique within the year',errName:'Course name is required',errSeats:'Seats must be a whole number greater than zero',
+confDelCourse:'Delete this course? It will be removed from students\' preferences and this year\'s results will be cleared.',noCourses:'No courses yet',
+addStudent:'Add student',editStudent:'Edit student',sid:'University ID',gender:'Gender / Track',male:'Male',female:'Female',gpa:'Cumulative GPA (out of 5)',eligible:'Authorized to register',
+errSid:'University ID is required and must be unique',errGpa:'GPA must be between 0 and 5',errPw:'Password must be at least 4 characters',
+import:'Import (Excel/CSV)',template:'Download template',creds:'Export credentials',enAll:'Enable all',disAll:'Disable all',search:'Search by name or ID…',all:'All',
+status:'Status',submitted:'Submitted',notSubmitted:'Not submitted',resetPw:'New password',confDelStudent:'Delete the student and preferences?',noStudents:'No students',
+initPwNote:'Initial password',pwAuto:'Leave blank to auto-generate',newPwIs:'New password for student {0}: {1}',
+impTitle:'Import result',impAdded:'Added: {0}',impUpd:'Updated: {0}',impRej:'Rejected: {0}',impRow:'Row {0}: {1}',impNeedLib:'Excel files need an internet connection to load the reader library. Use CSV or go online.',impEmpty:'File is empty',impNoId:'Missing university ID',impGender:'Unrecognized gender',impGpa:'Invalid GPA',
+impHelp:'Columns: University ID, Name, English name (optional), Gender (M/F), GPA, Authorized (yes/no), Year (optional, else the selected year), Password (optional).',
+chooseFile:'Choose file',
+runAlloc:'Run allocation',scope:'Allocation scope',scopeAll:'Both tracks (each separately)',confRun:'The previous allocation for this scope will be replaced. Continue?',ran:'Allocation done',noRun:'No allocation run yet',
+exportX:'Export Excel (final allocations)',clearRes:'Clear results',confClear:'Clear this year\'s results?',lastRun:'Last run',
+seatsFilled:'{0} / {1} seats',pref:'Choice',prefGot:'Choice granted',unalloc:'Unallocated',reasonNoSeat:'No seat in any of their choices',reasonNotSub:'Did not submit preferences',
+warnNone:'A no-competition course was oversubscribed; submission time was used as a fallback.',
+noteAlg:'Method: Deferred Acceptance — each track separately; students propose in order of preference and each course keeps its best applicants by its own criterion until seats are full. A student gets at most one course per year.',
+pwChange:'Change admin password',newPw:'New password',pwSaved:'Password changed',
+backup:'Backup',dlBackup:'Download backup (JSON)',restore:'Restore from backup',restored:'Restored',
+demo:'Demo data',loadDemo:'Load demo data',demoNote:'Fills courses, students (student password 1234) and preferences for presentation. Replaces current data.',confDemo:'All current data will be replaced. Continue?',
+reset:'Delete all data',confReset:'Permanently delete all data?',
+log:'Activity log',when:'Time',who:'User',what:'Action',
+hello:'Welcome',yourYear:'Year',yourTrack:'Track',
+closedMsg:'Registration is currently closed.',closedSub:'Your saved preferences are kept; allocation happens after closing.',
+openMsg:'Registration is open. Rank your choices from most to least preferred.',
+avail:'Courses available to you',addToRank:'Add to ranking',myRank:'My ranking',emptyRank:'No course added yet',
+submit:'Submit preferences',savedOk:'Preferences saved',errNeedAll:'You must rank all available courses ({0})',errNeedOne:'Add at least one course',
+subAt:'First submitted',updAt:'Last updated',noAvail:'No courses are available for your track yet',
+resultT:'Allocation result',gotCourse:'You were placed in',gotPref:'(your choice #{0})',notGot:'You were not placed in any course. Please contact the registration unit.',resPending:'Results have not been announced yet.',
+changePw:'Change password',oldPw:'Current password',errOldPw:'Current password is incorrect',
+seatsNote:'Seats for your track: {0}',
+confirm:'Confirm',yes:'Yes',no:'No',
+sheetAlloc:'Allocated',sheetUn:'Unallocated',sheetSum:'Summary',
+hYear:'السنة / Year',hTrack:'الشطر / Track',hCode:'رمز المقرر / Code',hCourse:'المقرر / Course',hSid:'الرقم الجامعي / ID',hName:'الاسم / Name',hGpa:'المعدل / GPA',hPref:'الرغبة المحققة / Pref #',hSeats:'المقاعد / Seats',hFilled:'المفروزون / Allocated',hCrit:'المفاضلة / Criterion',hReason:'السبب / Reason',
+xlsFallback:'The Excel library could not load (offline); a CSV file was exported instead.',
+ratio:'{0} / {1}'
+}};
+
+/* ============ state ============ */
+const KEY='nawat_electives_v1';
+const YEARS=[3,6];
+function fresh(){return{admin:{user:'admin',hash:null},years:{3:{open:false,published:false,requireAll:true},6:{open:false,published:false,requireAll:true}},courses:[],students:[],prefs:{},results:{3:{},6:{}},stale:{3:false,6:false},log:[]};}
+let S=load();
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const f=fresh();return Object.assign(f,o);}}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Storage error',1);}}
+const UI={lang:localStorage.getItem('nawat_lang')||'ar',user:null,tab:'dash',year:3,q:'',gf:'all',sf:'all',draft:null,fails:0,lockUntil:0};
+try{const u=sessionStorage.getItem('nawat_user');if(u)UI.user=JSON.parse(u);}catch(e){}
+const t=(k,...a)=>{let s=(T[UI.lang][k]!==undefined?T[UI.lang][k]:(T.en[k]!==undefined?T.en[k]:k));a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v);});return s;};
+
+/* ============ utils ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=ts=>ts?new Date(ts).toLocaleString(UI.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB'):'—';
+const nm=o=>UI.lang==='ar'?(o.nameAr||o.nameEn||''):(o.nameEn||o.nameAr||'');
+function toast(m,bad){const d=document.createElement('div');d.textContent=m;if(bad)d.className='bad';$('#toast').appendChild(d);setTimeout(()=>d.remove(),3200);}
+function logA(ar,en){S.log.unshift({at:Date.now(),user:UI.user?UI.user.id:'-',ar,en});if(S.log.length>300)S.log.length=300;}
+async function H(s){try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nawat$'+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}}catch(e){}let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'f'+h;}
+function rndPw(){const a=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a[0]=Math.random()*1e9;return String(100000+(a[0]%900000));}
+function touch(y){S.stale[y]=!!(S.results[y]&&(S.results[y].M||S.results[y].F));}
+
+/* ============ domain ============ */
+const seatsFor=(c,g)=>g==='M'?(+c.seatsM||0):(+c.seatsF||0);
+const trackOfCourse=c=>(c.seatsM>0&&c.seatsF>0)?'B':(c.seatsM>0?'M':'F');
+const trkLabel=k=>t('trk'+k);
+const critLabel=k=>t('crit'+k.charAt(0).toUpperCase()+k.slice(1));
+const coursesOf=y=>S.courses.filter(c=>c.year===y);
+const studentsOf=y=>S.students.filter(s=>s.year===y);
+const getC=id=>S.courses.find(c=>c.id===id);
+const getS=id=>S.students.find(s=>s.id===id);
+const availableFor=s=>S.courses.filter(c=>c.year===s.year&&seatsFor(c,s.gender)>0);
+function validRank(s){const p=S.prefs[s.id];if(!p)return[];const ok=new Set(availableFor(s).map(c=>c.id));return p.rank.filter(id=>ok.has(id));}
+const hasSubmitted=s=>validRank(s).length>0;
+
+/* allocation: student-proposing deferred acceptance, per year & track */
+function allocate(year,track){
+  const courses=coursesOf(year).filter(c=>seatsFor(c,track)>0);
+  const cm={};courses.forEach(c=>cm[c.id]=c);
+  const studs=studentsOf(year).filter(s=>s.gender===track&&s.eligible);
+  const apps=studs.filter(hasSubmitted);
+  const lists={};apps.forEach(s=>{lists[s.id]=validRank(s).filter(id=>cm[id]);});
+  const times=apps.map(s=>S.prefs[s.id].submittedAt);
+  const tmin=Math.min.apply(null,times),tmax=Math.max.apply(null,times);
+  const tNorm={};apps.forEach(s=>{tNorm[s.id]=tmax===tmin?1:(tmax-S.prefs[s.id].submittedAt)/(tmax-tmin);});
+  const better=(c,a,b)=>{ // <0 if a is better than b
+    const ta=S.prefs[a.id].submittedAt,tb=S.prefs[b.id].submittedAt;let r=0;
+    if(c.criterion==='gpa')r=(b.gpa-a.gpa)||(ta-tb);
+    else if(c.criterion==='both'){const w=(c.wGpa==null?50:c.wGpa)/100;const sa=w*a.gpa/5+(1-w)*tNorm[a.id],sb=w*b.gpa/5+(1-w)*tNorm[b.id];r=(sb-sa)||(ta-tb);}
+    else r=ta-tb;
+    return r||(a.id<b.id?-1:a.id>b.id?1:0);
+  };
+  const held={};courses.forEach(c=>held[c.id]=[]);
+  const idx={};apps.forEach(s=>idx[s.id]=0);
+  const free=apps.slice();const warn=new Set();const noSeat=new Set();
+  while(free.length){
+    const s=free.pop();const l=lists[s.id];
+    if(idx[s.id]>=l.length){noSeat.add(s.id);continue;}
+    const cid=l[idx[s.id]++];const c=cm[cid];
+    held[cid].push(s);
+    if(held[cid].length>seatsFor(c,track)){
+      held[cid].sort((a,b)=>better(c,a,b));
+      const out=held[cid].pop();
+      if(c.criterion==='none')warn.add(cid);
+      free.push(out);
+    }
+  }
+  const assign=[];
+  courses.forEach(c=>{held[c.id].sort((a,b)=>better(c,a,b)).forEach(s=>assign.push({sid:s.id,cid:c.id,pref:lists[s.id].indexOf(c.id)+1,gpa:s.gpa,at:S.prefs[s.id].submittedAt}));});
+  const un=[];
+  studs.forEach(s=>{if(!hasSubmitted(s))un.push({sid:s.id,reason:'notSub'});else if(noSeat.has(s.id))un.push({sid:s.id,reason:'noSeat'});});
+  return{runAt:Date.now(),assign,un,warn:Array.from(warn)};
+}
+
+/* ============ rendering ============ */
+function render(){
+  document.documentElement.lang=UI.lang;document.documentElement.dir=UI.lang==='ar'?'rtl':'ltr';document.title=t('app');
+  const app=$('#app');
+  if(!UI.user){app.innerHTML=loginView();return;}
+  if(UI.user.role==='student'&&!getS(UI.user.id)){logout();return;}
+  app.innerHTML=UI.user.role==='admin'?adminView():studentView();
+}
+function topbar(extra){
+  return `<div class="top"><h1>${t('app')}<small>${t('sub')}</small></h1>${extra||''}<button class="btn ghost sm" data-act="lang">${t('langBtn')}</button></div>`;
+}
+function loginView(){
+  return topbar()+`<div class="wrap login"><div class="card">
+  <h2>${t('login')}</h2>
+  <form data-form="login">
+   <div class="fg"><label>${t('username')}</label><input type="text" name="u" autocomplete="username" autofocus></div>
+   <div class="fg"><label>${t('password')}</label><input type="password" name="p" autocomplete="current-password"></div>
+   <div class="err" id="lerr"></div>
+   <button class="btn" style="width:100%">${t('login')}</button>
+  </form>
+  ${S.admin.hash===null?`<div class="note info" style="margin-top:14px">${t('adminHint')}</div>`:''}
+  </div><div class="note">${t('proto')}</div></div>`;
+}
+
+/* ---- admin ---- */
+function adminView(){
+  const tabs=[['dash','tDash'],['courses','tCourses'],['students','tStudents'],['alloc','tAlloc'],['settings','tSettings'],['log','tLog']];
+  let h=topbar(`<span class="who">${t('admin')}</span><button class="btn ghost sm" data-act="logout">${t('logout')}</button>`);
+  h+=`<div class="wrap"><div class="note">${t('proto')}</div><div class="nav">${tabs.map(x=>`<button class="${UI.tab===x[0]?'on':''}" data-act="tab" data-v="${x[0]}">${t(x[1])}</button>`).join('')}</div>`;
+  if(['dash','courses','students','alloc'].includes(UI.tab))h+=`<div class="pills"><span class="muted">${t('yearW')}:</span>${YEARS.map(y=>`<button class="${UI.year===y?'on':''}" data-act="year" data-v="${y}">${t('year',y)}</button>`).join('')}</div>`;
+  h+=({dash:dashView,courses:coursesView,students:studentsView,alloc:allocView,settings:settingsView,log:logView})[UI.tab]();
+  return h+'</div>';
+}
+function yStats(y){
+  const st=studentsOf(y),el=st.filter(s=>s.eligible),sub=el.filter(hasSubmitted);const r=S.results[y]||{};
+  const al=(r.M?r.M.assign.length:0)+(r.F?r.F.assign.length:0);
+  return{c:coursesOf(y).length,s:st.length,e:el.length,sub:sub.length,not:el.length-sub.length,al};
+}
+function dashView(){
+  const y=UI.year,st=yStats(y),cfg=S.years[y];
+  let h=`<div class="card"><div class="grid">
+   ${[['cCount',st.c],['sCount',st.s],['sElig',st.e],['sSub',st.sub],['sNot',st.not],['sAlloc',st.al]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${t(x[0])}</span></div>`).join('')}
+  </div></div>`;
+  if(S.stale[y])h+=`<div class="note bad">${t('stale')}</div>`;
+  h+=`<div class="card"><div style="display:flex;gap:22px;flex-wrap:wrap">
+   <label class="sw"><input type="checkbox" data-chg="open" ${cfg.open?'checked':''}> ${t('regOpen')}</label>
+   <label class="sw"><input type="checkbox" data-chg="reqAll" ${cfg.requireAll?'checked':''}> ${t('reqAll')}</label>
+   <label class="sw"><input type="checkbox" data-chg="pub" ${cfg.published?'checked':''}> ${t('pubRes')}</label></div></div>`;
+  const cs=coursesOf(y);
+  h+=`<div class="card"><h3>${t('demandT')}</h3><div class="tw"><table><tr><th>${t('code')}</th><th></th><th>${t('trkM')} · ${t('seatsW')}</th><th>${t('trkM')} · ${t('firstW')}</th><th>${t('trkF')} · ${t('seatsW')}</th><th>${t('trkF')} · ${t('firstW')}</th></tr>`;
+  if(!cs.length)h+=`<tr><td colspan="6" class="muted">${t('noCourses')}</td></tr>`;
+  cs.forEach(c=>{
+    const fc=g=>studentsOf(y).filter(s=>s.eligible&&s.gender===g&&validRank(s)[0]===c.id).length;
+    const cell=(g)=>{const sc=seatsFor(c,g),f=fc(g);return sc>0?[sc,`<span class="badge ${f>sc?'warn':'ok'}">${f}</span>`]:['—','—'];};
+    const m=cell('M'),f=cell('F');
+    h+=`<tr><td><b>${esc(c.code)}</b></td><td>${esc(nm(c))}</td><td>${m[0]}</td><td>${m[1]}</td><td>${f[0]}</td><td>${f[1]}</td></tr>`;
+  });
+  return h+'</table></div></div>';
+}
+
+/* courses */
+function coursesView(){
+  const y=UI.year,cs=coursesOf(y);
+  let h=`<div class="card"><div class="tools"><button class="btn" data-act="addCourse">+ ${t('addCourse')}</button></div><div class="tw"><table><tr><th>${t('code')}</th><th>${t('nameAr')}</th><th>${t('nameEn')}</th><th>${t('track')}</th><th>${t('seatsM')}</th><th>${t('seatsF')}</th><th>${t('crit')}</th><th>${t('actions')}</th></tr>`;
+  if(!cs.length)h+=`<tr><td colspan="8" class="muted">${t('noCourses')}</td></tr>`;
+  cs.forEach(c=>{h+=`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.nameAr)}</td><td>${esc(c.nameEn)}</td><td><span class="badge pri">${trkLabel(trackOfCourse(c))}</span></td><td>${c.seatsM||'—'}</td><td>${c.seatsF||'—'}</td><td>${critLabel(c.criterion)}${c.criterion==='both'?` (${c.wGpa==null?50:c.wGpa}%)`:''}</td><td><button class="btn sm sec" data-act="editCourse" data-id="${c.id}">${t('edit')}</button> <button class="btn sm bad" data-act="delCourse" data-id="${c.id}">${t('del')}</button></td></tr>`;});
+  return h+'</table></div></div>';
+}
+function courseForm(c){
+  c=c||{code:'',nameAr:'',nameEn:'',seatsM:20,seatsF:20,criterion:'gpa',wGpa:50};
+  const tr=c.id?trackOfCourse(c):'B';
+  return `<div class="row2"><div class="fg"><label>${t('code')}</label><input type="text" name="code" value="${esc(c.code)}"></div>
+  <div class="fg"><label>${t('track')}</label><select name="track" data-chg="trk">${['M','F','B'].map(k=>`<option value="${k}" ${tr===k?'selected':''}>${trkLabel(k)}</option>`).join('')}</select></div></div>
+  <div class="fg"><label>${t('nameAr')}</label><input type="text" name="nameAr" value="${esc(c.nameAr)}"></div>
+  <div class="fg"><label>${t('nameEn')}</label><input type="text" name="nameEn" value="${esc(c.nameEn)}"></div>
+  <div class="row2"><div class="fg" id="gM"><label>${t('seatsM')}</label><input type="number" min="1" name="seatsM" value="${c.seatsM||20}"></div>
+  <div class="fg" id="gF"><label>${t('seatsF')}</label><input type="number" min="1" name="seatsF" value="${c.seatsF||20}"></div></div>
+  <div class="row2"><div class="fg"><label>${t('crit')}</label><select name="criterion" data-chg="crit">${['gpa','time','both','none'].map(k=>`<option value="${k}" ${c.criterion===k?'selected':''}>${critLabel(k)}</option>`).join('')}</select></div>
+  <div class="fg" id="gW"><label>${t('wGpa')}</label><input type="number" min="0" max="100" name="wGpa" value="${c.wGpa==null?50:c.wGpa}"></div></div>`;
+}
+function syncCourseForm(){const f=$('#mform');if(!f)return;const tr=f.track.value;$('#gM').style.display=tr==='F'?'none':'';$('#gF').style.display=tr==='M'?'none':'';$('#gW').style.display=f.criterion.value==='both'?'':'none';}
+function openCourseModal(c){
+  modal({title:t(c?'editCourse':'addCourse'),body:courseForm(c),onSubmit:fd=>{
+    const code=fd.code.trim(),y=c?c.year:UI.year;
+    if(!code||S.courses.some(x=>x.year===y&&x.code.toLowerCase()===code.toLowerCase()&&(!c||x.id!==c.id)))return t('errCode');
+    if(!fd.nameAr.trim()&&!fd.nameEn.trim())return t('errName');
+    const tr=fd.track;let m=tr==='F'?0:parseInt(fd.seatsM,10),f=tr==='M'?0:parseInt(fd.seatsF,10);
+    if((tr!=='F'&&!(m>0))||(tr!=='M'&&!(f>0)))return t('errSeats');
+    const o={code,nameAr:fd.nameAr.trim(),nameEn:fd.nameEn.trim(),seatsM:m,seatsF:f,criterion:fd.criterion,wGpa:Math.min(100,Math.max(0,parseInt(fd.wGpa,10)||0))};
+    if(c){Object.assign(c,o);logA('تعديل مقرر '+code,'Edited course '+code);}
+    else{S.courses.push(Object.assign({id:uid(),year:y},o));logA('إضافة مقرر '+code,'Added course '+code);}
+    touch(y);save();render();return true;
+  }});
+  syncCourseForm();
+}
+
+/* students */
+function studentsView(){
+  const y=UI.year;
+  let h=`<div class="card"><div class="tools"><button class="btn" data-act="addStudent">+ ${t('addStudent')}</button><button class="btn sec" data-act="import">${t('import')}</button><button class="btn sec" data-act="template">${t('template')}</button><button class="btn sec" data-act="creds">${t('creds')}</button><button class="btn sec sm" data-act="enAll">${t('enAll')}</button><button class="btn sec sm" data-act="disAll">${t('disAll')}</button></div>
+  <div class="tools"><input type="text" id="stQ" style="max-width:260px" placeholder="${t('search')}" value="${esc(UI.q)}">
+  <select id="stG" style="max-width:150px"><option value="all">${t('all')}</option><option value="M" ${UI.gf==='M'?'selected':''}>${t('trkM')}</option><option value="F" ${UI.gf==='F'?'selected':''}>${t('trkF')}</option></select>
+  <select id="stS" style="max-width:170px"><option value="all">${t('status')}: ${t('all')}</option><option value="sub" ${UI.sf==='sub'?'selected':''}>${t('submitted')}</option><option value="not" ${UI.sf==='not'?'selected':''}>${t('notSubmitted')}</option></select></div>
+  <div class="tw"><table><thead><tr><th>${t('sid')}</th><th>${t('nameAr')} / ${t('nameEn')}</th><th>${t('track')}</th><th>${t('gpa').split(' ')[0]}</th><th>${t('eligible')}</th><th>${t('status')}</th><th>${t('actions')}</th></tr></thead><tbody id="stBody">${studentRows()}</tbody></table></div></div>`;
+  return h;
+}
+function studentRows(){
+  const q=UI.q.trim().toLowerCase();
+  const list=studentsOf(UI.year).filter(s=>(UI.gf==='all'||s.gender===UI.gf)&&(!q||s.id.toLowerCase().includes(q)||(s.nameAr||'').toLowerCase().includes(q)||(s.nameEn||'').toLowerCase().includes(q))&&(UI.sf==='all'||(UI.sf==='sub')===hasSubmitted(s)));
+  if(!list.length)return `<tr><td colspan="7" class="muted">${t('noStudents')}</td></tr>`;
+  return list.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.nameAr)}${s.nameEn?'<br><span class="muted">'+esc(s.nameEn)+'</span>':''}</td><td>${s.gender==='M'?t('trkM'):t('trkF')}</td><td>${(+s.gpa).toFixed(2)}</td><td><input type="checkbox" data-chg="elig" data-id="${esc(s.id)}" ${s.eligible?'checked':''}></td><td>${hasSubmitted(s)?`<span class="badge ok">${t('submitted')}</span>`:`<span class="badge">${t('notSubmitted')}</span>`}</td><td style="white-space:nowrap"><button class="btn sm sec" data-act="editStudent" data-id="${esc(s.id)}">${t('edit')}</button> <button class="btn sm sec" data-act="resetPw" data-id="${esc(s.id)}">${t('resetPw')}</button> <button class="btn sm bad" data-act="delStudent" data-id="${esc(s.id)}">${t('del')}</button></td></tr>`).join('');
+}
+function studentForm(s){
+  const e=!!s;s=s||{id:'',nameAr:'',nameEn:'',gender:'M',gpa:'',eligible:true,year:UI.year};
+  return `<div class="row2"><div class="fg"><label>${t('sid')}</label><input type="text" name="id" value="${esc(s.id)}" ${e?'readonly':''}></div>
+  <div class="fg"><label>${t('yearW')}</label><select name="year">${YEARS.map(y=>`<option value="${y}" ${s.year===y?'selected':''}>${t('year',y)}</option>`).join('')}</select></div></div>
+  <div class="fg"><label>${t('nameAr')}</label><input type="text" name="nameAr" value="${esc(s.nameAr)}"></div>
+  <div class="fg"><label>${t('nameEn')}</label><input type="text" name="nameEn" value="${esc(s.nameEn)}"></div>
+  <div class="row2"><div class="fg"><label>${t('gender')}</label><select name="gender"><option value="M" ${s.gender==='M'?'selected':''}>${t('male')}</option><option value="F" ${s.gender==='F'?'selected':''}>${t('female')}</option></select></div>
+  <div class="fg"><label>${t('gpa')}</label><input type="number" step="0.01" min="0" max="5" name="gpa" value="${s.gpa}"></div></div>
+  ${e?'':`<div class="fg"><label>${t('initPwNote')}</label><input type="text" name="pw" placeholder="${t('pwAuto')}"></div>`}
+  <label class="sw"><input type="checkbox" name="eligible" ${s.eligible?'checked':''}> ${t('eligible')}</label>`;
+}
+function openStudentModal(s){
+  modal({title:t(s?'editStudent':'addStudent'),body:studentForm(s),onSubmit:async fd=>{
+    const id=fd.id.trim();if(!id||(!s&&getS(id)))return t('errSid');
+    const gpa=parseFloat(fd.gpa);if(!(gpa>=0&&gpa<=5))return t('errGpa');
+    if(!fd.nameAr.trim()&&!fd.nameEn.trim())return t('errName');
+    const o={nameAr:fd.nameAr.trim(),nameEn:fd.nameEn.trim(),gender:fd.gender,gpa,eligible:!!fd.eligible,year:parseInt(fd.year,10)};
+    if(s){const oy=s.year;Object.assign(s,o);if(oy!==s.year){delete S.prefs[s.id];touch(oy);}logA('تعديل طالب '+id,'Edited student '+id);}
+    else{let pw=(fd.pw||'').trim();if(pw&&pw.length<4)return t('errPw');if(!pw)pw=rndPw();S.students.push(Object.assign({id,pwHash:await H(pw),initPw:pw},o));logA('إضافة طالب '+id,'Added student '+id);toast(t('newPwIs',id,pw));}
+    touch(o.year);save();render();return true;
+  }});
+}
+
+/* allocation view */
+function allocView(){
+  const y=UI.year,r=S.results[y]||{};
+  let h=`<div class="card"><div class="note info">${t('noteAlg')}</div><div class="tools">
+   <label style="margin:0">${t('scope')}:</label><select id="scopeSel" style="max-width:240px"><option value="B">${t('scopeAll')}</option><option value="M">${t('trkM')}</option><option value="F">${t('trkF')}</option></select>
+   <button class="btn" data-act="run">${t('runAlloc')}</button>
+   <button class="btn sec" data-act="exportX" ${(r.M||r.F)?'':'disabled'}>${t('exportX')}</button>
+   <button class="btn sec bad" style="color:#fff" data-act="clearRes" ${(r.M||r.F)?'':'disabled'}>${t('clearRes')}</button></div>
+   ${S.stale[y]?`<div class="note bad">${t('stale')}</div>`:''}</div>`;
+  if(!r.M&&!r.F)return h+`<div class="card muted">${t('noRun')}</div>`;
+  ['M','F'].forEach(tr=>{
+    const res=r[tr];if(!res)return;
+    h+=`<div class="card"><h2>${t('trk'+tr)} <span class="muted" style="font-size:13px">· ${t('lastRun')}: ${fmt(res.runAt)}</span></h2>`;
+    coursesOf(y).filter(c=>seatsFor(c,tr)>0).forEach(c=>{
+      const rows=res.assign.filter(a=>a.cid===c.id);
+      h+=`<h4>${esc(c.code)} — ${esc(nm(c))} <span class="badge pri">${t('seatsFilled',rows.length,seatsFor(c,tr))}</span> <span class="badge">${critLabel(c.criterion)}</span></h4>`;
+      if(res.warn.includes(c.id))h+=`<div class="note">${t('warnNone')}</div>`;
+      h+=`<div class="tw"><table><tr><th>#</th><th>${t('sid')}</th><th>${t('nameAr')}</th><th>${t('gpa').split(' ')[0]}</th><th>${t('prefGot')}</th><th>${t('subAt')}</th></tr>`;
+      if(!rows.length)h+=`<tr><td colspan="6" class="muted">—</td></tr>`;
+      rows.forEach((a,i)=>{const s=getS(a.sid)||{};h+=`<tr><td>${i+1}</td><td>${esc(a.sid)}</td><td>${esc(nm(s))}</td><td>${(+a.gpa).toFixed(2)}</td><td>${a.pref}</td><td>${fmt(a.at)}</td></tr>`;});
+      h+='</table></div>';
+    });
+    if(res.un.length){h+=`<h4>${t('unalloc')} (${res.un.length})</h4><div class="tw"><table><tr><th>${t('sid')}</th><th>${t('nameAr')}</th><th>${t('gpa').split(' ')[0]}</th><th>${t('hReason')}</th></tr>`;
+      res.un.forEach(u=>{const s=getS(u.sid)||{};h+=`<tr><td>${esc(u.sid)}</td><td>${esc(nm(s))}</td><td>${s.gpa!=null?(+s.gpa).toFixed(2):''}</td><td>${u.reason==='notSub'?t('reasonNotSub'):t('reasonNoSeat')}</td></tr>`;});h+='</table></div>';}
+    h+='</div>';
+  });
+  return h;
+}
+
+function settingsView(){
+  return `<div class="two"><div class="card"><h3>${t('pwChange')}</h3><form data-form="adminpw"><div class="fg"><label>${t('newPw')}</label><input type="password" name="p"></div><div class="err" id="perr"></div><button class="btn">${t('save')}</button></form></div>
+  <div class="card"><h3>${t('backup')}</h3><div class="tools"><button class="btn sec" data-act="dlBackup">${t('dlBackup')}</button><button class="btn sec" data-act="restore">${t('restore')}</button></div>
+  <h3 style="margin-top:18px">${t('demo')}</h3><p class="muted">${t('demoNote')}</p><div class="tools"><button class="btn sec" data-act="demo">${t('loadDemo')}</button><button class="btn bad" data-act="reset">${t('reset')}</button></div></div></div>`;
+}
+function logView(){
+  return `<div class="card"><h3>${t('log')}</h3><div class="tw"><table><tr><th>${t('when')}</th><th>${t('who')}</th><th>${t('what')}</th></tr>${S.log.map(l=>`<tr><td>${fmt(l.at)}</td><td>${esc(l.user)}</td><td>${esc(UI.lang==='ar'?l.ar:l.en)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">—</td></tr>'}</table></div></div>`;
+}
+
+/* ---- student ---- */
+function studentView(){
+  const s=getS(UI.user.id),y=s.year,cfg=S.years[y],avail=availableFor(s);
+  let h=topbar(`<span class="who">${esc(nm(s))} · ${esc(s.id)}</span><button class="btn ghost sm" data-act="chpw">${t('changePw')}</button><button class="btn ghost sm" data-act="logout">${t('logout')}</button>`);
+  h+=`<div class="wrap"><div class="card"><b>${t('hello')} ${esc(nm(s))}</b><div class="muted">${t('yourYear')}: ${y} · ${t('yourTrack')}: ${s.gender==='M'?t('trkM'):t('trkF')} · ${t('sid')}: ${esc(s.id)}</div></div>`;
+  const res=(S.results[y]||{})[s.gender];
+  if(cfg.published){
+    h+=`<div class="card"><h2>${t('resultT')}</h2>`;
+    if(!res)h+=`<div class="note">${t('resPending')}</div>`;
+    else{const a=res.assign.find(x=>x.sid===s.id);
+      if(a){const c=getC(a.cid)||{};h+=`<div class="note ok"><b>${t('gotCourse')}: ${esc(c.code)} — ${esc(nm(c))}</b> ${t('gotPref',a.pref)}</div>`;}
+      else h+=`<div class="note bad">${t('notGot')}</div>`;}
+    h+='</div>';
+  }
+  if(!avail.length)return h+`<div class="note">${t('noAvail')}</div></div>`;
+  const p=S.prefs[s.id];
+  if(!cfg.open){
+    h+=`<div class="note info"><b>${t('closedMsg')}</b> ${t('closedSub')}</div>`;
+    if(p){const rk=validRank(s);h+=`<div class="card"><h3>${t('myRank')}</h3>${rk.map((id,i)=>{const c=getC(id);return `<div class="rk"><div class="n">${i+1}</div><div class="i"><b>${esc(c.code)}</b> — ${esc(nm(c))}</div></div>`;}).join('')}<div class="muted">${t('subAt')}: ${fmt(p.submittedAt)} · ${t('updAt')}: ${fmt(p.updatedAt)}</div></div>`;}
+    return h+'</div>';
+  }
+  if(!UI.draft)UI.draft=validRank(s).slice();
+  const d=UI.draft;
+  h+=`<div class="note ok">${t('openMsg')}${cfg.requireAll?' ('+t('errNeedAll',avail.length)+')':''}</div><div class="two"><div class="card"><h3>${t('avail')}</h3>`;
+  avail.forEach(c=>{const inR=d.includes(c.id);h+=`<div class="ccard"><div class="i"><b>${esc(c.code)}</b> — ${esc(nm(c))}<div class="muted">${t('seatsNote',seatsFor(c,s.gender))} · ${critLabel(c.criterion)}</div></div><button class="btn sm sec" data-act="rkAdd" data-id="${c.id}" ${inR?'disabled':''}>${t('addToRank')}</button></div>`;});
+  h+=`</div><div class="card"><h3>${t('myRank')}</h3>`;
+  if(!d.length)h+=`<div class="muted">${t('emptyRank')}</div>`;
+  d.forEach((id,i)=>{const c=getC(id);h+=`<div class="rk"><div class="n">${i+1}</div><div class="i"><b>${esc(c.code)}</b> — ${esc(nm(c))}</div><button class="btn sm sec" data-act="rkUp" data-i="${i}" ${i===0?'disabled':''}>↑</button><button class="btn sm sec" data-act="rkDn" data-i="${i}" ${i===d.length-1?'disabled':''}>↓</button><button class="btn sm bad" data-act="rkRm" data-i="${i}">✕</button></div>`;});
+  h+=`<div class="err" id="rerr"></div><button class="btn" data-act="rkSave">${t('submit')}</button>`;
+  if(p)h+=`<div class="muted" style="margin-top:8px">${t('subAt')}: ${fmt(p.submittedAt)} · ${t('updAt')}: ${fmt(p.updatedAt)}</div>`;
+  return h+'</div></div></div>';
+}
+
+/* ============ modal ============ */
+let modalCfg=null;
+function modal(cfg){
+  modalCfg=cfg;
+  $('#modal').innerHTML=`<div class="ov"><div class="box ${cfg.wide?'wide':''}"><h3>${esc(cfg.title)}</h3><form id="mform">${cfg.body}<div class="err" id="merr"></div><div class="mf">${cfg.noSubmit?'':`<button class="btn" type="submit">${cfg.submitLabel||t('save')}</button>`}<button class="btn sec" type="button" data-act="mclose">${cfg.noSubmit?t('close'):t('cancel')}</button></div></form></div></div>`;
+}
+function mclose(){$('#modal').innerHTML='';modalCfg=null;}
+function confirmBox(msg,fn){modal({title:t('confirm'),body:`<p>${esc(msg)}</p>`,submitLabel:t('yes'),onSubmit:()=>{fn();return true;}});}
+function showInfo(title,html){modal({title,body:html,noSubmit:true,wide:true});}
+
+/* ============ export / import ============ */
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvOf(rows){return '\ufeff'+rows.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\r\n');}
+function saveSheets(file,sheets){
+  if(window.XLSX){
+    const wb=XLSX.utils.book_new();const used={};
+    sheets.forEach(sh=>{const ws=XLSX.utils.aoa_to_sheet(sh.rows);ws['!cols']=sh.rows[0]?sh.rows[0].map((_,i)=>({wch:Math.min(40,Math.max(10,...sh.rows.map(r=>String(r[i]==null?'':r[i]).length)+2))})):[];
+      let n=sh.name.replace(/[\\\/\?\*\[\]:]/g,'-').slice(0,31);let k=1;while(used[n]){n=n.slice(0,28)+'~'+(k++);}used[n]=1;XLSX.utils.book_append_sheet(wb,ws,n);});
+    wb.Workbook={Views:[{RTL:UI.lang==='ar'}]};
+    XLSX.writeFile(wb,file+'.xlsx');
+  }else{download(file+'.csv',new Blob([csvOf(sheets[0].rows)],{type:'text/csv;charset=utf-8'}));toast(t('xlsFallback'),1);}
+}
+function exportResults(){
+  const y=UI.year,r=S.results[y]||{};const A=[[t('hYear'),t('hTrack'),t('hCode'),t('hCourse'),t('hSid'),t('hName'),t('hGpa'),t('hPref')]];
+  const U=[[t('hYear'),t('hTrack'),t('hSid'),t('hName'),t('hGpa'),t('hReason')]];const M=[[t('hYear'),t('hTrack'),t('hCode'),t('hCourse'),t('hCrit'),t('hSeats'),t('hFilled')]];const per=[];
+  ['M','F'].forEach(tr=>{const res=r[tr];if(!res)return;const tl=trkLabel(tr);
+    coursesOf(y).filter(c=>seatsFor(c,tr)>0).forEach(c=>{
+      const rows=res.assign.filter(a=>a.cid===c.id);
+      M.push([y,tl,c.code,nm(c),critLabel(c.criterion),seatsFor(c,tr),rows.length]);
+      const sh=[[t('hSid'),t('hName'),t('hGpa'),t('hPref')]];
+      rows.forEach(a=>{const s=getS(a.sid)||{};A.push([y,tl,c.code,nm(c),a.sid,nm(s),+(+a.gpa).toFixed(2),a.pref]);sh.push([a.sid,nm(s),+(+a.gpa).toFixed(2),a.pref]);});
+      per.push({name:`Y${y}-${tr}-${c.code}`,rows:sh});
+    });
+    res.un.forEach(u=>{const s=getS(u.sid)||{};U.push([y,tl,u.sid,nm(s),s.gpa!=null?+(+s.gpa).toFixed(2):'',u.reason==='notSub'?t('reasonNotSub'):t('reasonNoSeat')]);});
+  });
+  saveSheets(`allocation-year${y}`,[{name:t('sheetAlloc'),rows:A},{name:t('sheetUn'),rows:U},{name:t('sheetSum'),rows:M}].concat(per));
+  logA('تصدير نتائج السنة '+y,'Exported year '+y+' results');save();
+}
+function parseCSV(text){
+  text=text.replace(/^\ufeff/,'');const first=text.split(/\r?\n/)[0]||'';
+  const d=[',',';','\t'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+    else if(ch==='"')q=true;else if(ch===d){row.push(cur);cur='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[];}
+    else cur+=ch;}
+  row.push(cur);if(row.some(x=>x.trim()!==''))rows.push(row);return rows;
+}
+const ALIAS={id:['id','student id','university id','student_id','الرقم الجامعي','رقم جامعي','الرقم'],nameAr:['name_ar','name (ar)','الاسم','اسم الطالب','الاسم بالعربي','الاسم بالعربية','الاسم (عربي)','name'],nameEn:['name_en','name (en)','english name','الاسم بالانجليزي','الاسم بالإنجليزي','الاسم بالإنجليزية','الاسم (انجليزي)'],gender:['gender','sex','الجنس','الشطر'],gpa:['gpa','cgpa','المعدل','المعدل التراكمي'],eligible:['eligible','allowed','authorized','مصرح','مصرّح','صلاحية','الصلاحية','مسموح'],year:['year','level','السنة','المستوى'],password:['password','كلمة المرور','الرقم السري']};
+function mapHeader(h){h=String(h).trim().toLowerCase();for(const k in ALIAS)if(ALIAS[k].some(a=>a.toLowerCase()===h))return k;return null;}
+function toGender(v){v=String(v).trim().toLowerCase();if(/^(m|male|ذكر|طالب|ولد|ذكور)$/.test(v))return'M';if(/^(f|female|أنثى|انثى|طالبة|إناث|اناث)$/.test(v))return'F';return null;}
+async function importRows(rows){
+  if(rows.length<2){toast(t('impEmpty'),1);return;}
+  const map=rows[0].map(mapHeader);const rep={add:0,upd:0,rej:[]};
+  for(let i=1;i<rows.length;i++){
+    const o={};rows[i].forEach((v,j)=>{if(map[j])o[map[j]]=String(v).trim();});
+    const id=(o.id||'').trim();if(!id){rep.rej.push(t('impRow',i+1,t('impNoId')));continue;}
+    const g=toGender(o.gender||'');if(!g){rep.rej.push(t('impRow',i+1,t('impGender')));continue;}
+    const gpa=parseFloat(o.gpa);if(!(gpa>=0&&gpa<=5)){rep.rej.push(t('impRow',i+1,t('impGpa')));continue;}
+    let ar=o.nameAr||'',en=o.nameEn||'';if(ar&&!/[\u0600-\u06FF]/.test(ar)&&!en){en=ar;ar='';}
+    const elig=o.eligible===undefined||o.eligible===''||/^(1|y|yes|true|نعم|ن)$/i.test(o.eligible);
+    const yr=parseInt(o.year,10);const year=YEARS.includes(yr)?yr:UI.year;
+    const ex=getS(id);
+    if(ex){Object.assign(ex,{nameAr:ar||ex.nameAr,nameEn:en||ex.nameEn,gender:g,gpa,eligible:elig,year});if(o.password&&o.password.length>=4){ex.pwHash=await H(o.password);ex.initPw=o.password;}rep.upd++;}
+    else{const pw=(o.password&&o.password.length>=4)?o.password:rndPw();S.students.push({id,nameAr:ar,nameEn:en,gender:g,gpa,eligible:elig,year,pwHash:await H(pw),initPw:pw});rep.add++;}
+  }
+  YEARS.forEach(touch);logA(`استيراد طلاب (${rep.add} جديد، ${rep.upd} محدّث)`,`Imported students (${rep.add} new, ${rep.upd} updated)`);save();render();
+  showInfo(t('impTitle'),`<p>${t('impAdded',rep.add)} · ${t('impUpd',rep.upd)} · ${t('impRej',rep.rej.length)}</p>${rep.rej.length?'<ul>'+rep.rej.slice(0,50).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}<p class="muted">${t('creds')}: ${t('tStudents')} → ${t('creds')}</p>`);
+}
+function pickFile(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{if(i.files[0])cb(i.files[0]);};i.click();}
+function doImport(){
+  showInfo(t('import'),`<p class="muted">${t('impHelp')}</p><button class="btn" type="button" data-act="pickImport">${t('chooseFile')}</button>`);
+}
+function readImport(f){
+  const isX=/\.xlsx?$/i.test(f.name);const fr=new FileReader();
+  if(isX){if(!window.XLSX){toast(t('impNeedLib'),1);return;}
+    fr.onload=()=>{try{const wb=XLSX.read(fr.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];importRows(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}));}catch(e){toast(String(e),1);}};fr.readAsArrayBuffer(f);}
+  else{fr.onload=()=>importRows(parseCSV(String(fr.result)));fr.readAsText(f,'utf-8');}
+}
+
+/* ============ demo ============ */
+async function loadDemo(){
+  const f=fresh();f.admin=S.admin;S=f;
+  const C=[[3,'ELC301','أخلاقيات المهنة الطبية','Medical Ethics',6,6,'gpa'],[3,'ELC302','الطب الشرعي','Forensic Medicine',8,0,'time'],[3,'ELC303','الطب الرياضي','Sports Medicine',4,4,'both'],[3,'ELC304','الإحصاء الحيوي','Biostatistics',0,7,'none'],[6,'ELC601','الطب الملاحي','Aviation Medicine',5,5,'gpa'],[6,'ELC602','الطب عن بعد','Telemedicine',6,6,'time'],[6,'ELC603','أساسيات البحث السريري','Clinical Research',4,4,'both']];
+  C.forEach(c=>S.courses.push({id:uid(),year:c[0],code:c[1],nameAr:c[2],nameEn:c[3],seatsM:c[4],seatsF:c[5],criterion:c[6],wGpa:50}));
+  const mA=['محمد','عبدالله','خالد','فهد','سعود','ياسر','عمر','ماجد','تركي','نواف','بدر','ريان','سلطان','أحمد','علي','زياد'],mE=['Mohammed','Abdullah','Khalid','Fahad','Saud','Yasser','Omar','Majed','Turki','Nawaf','Badr','Rayan','Sultan','Ahmed','Ali','Ziyad'];
+  const fA=['سارة','نورة','ريم','لينا','هند','أسماء','مها','دانة','شهد','جود','لمى','عائشة','رهف','غادة'],fE=['Sarah','Noura','Reem','Lina','Hind','Asma','Maha','Dana','Shahad','Joud','Lama','Aisha','Rahaf','Ghada'];
+  const fam=[['القحطاني','Alqahtani'],['الغامدي','Alghamdi'],['الزهراني','Alzahrani'],['العتيبي','Alotaibi'],['الشمري','Alshammari'],['الحربي','Alharbi'],['المالكي','Almalki'],['العسيري','Alasiri']];
+  const pw=await H('1234');let n=0;const now=Date.now();
+  YEARS.forEach(y=>{const total=y===3?32:24;for(let i=0;i<total;i++){const g=i%2===0?'M':'F';const k=Math.floor(i/2);const fm=fam[(i*3+y)%fam.length];
+    const first=g==='M'?[mA[k%mA.length],mE[k%mE.length]]:[fA[k%fA.length],fE[k%fE.length]];n++;
+    S.students.push({id:String(4410000+n),nameAr:first[0]+' '+fm[0],nameEn:first[1]+' '+fm[1],gender:g,gpa:Math.round((2.6+Math.random()*2.35)*100)/100,eligible:i%13!==12,year:y,pwHash:pw,initPw:'1234'});}});
+  S.students.forEach((s,i)=>{if(!s.eligible||i%5===4)return;const av=availableFor(s).map(c=>c.id).sort(()=>Math.random()-.5);const at=now-Math.floor(Math.random()*3*86400000);S.prefs[s.id]={rank:av,submittedAt:at,updatedAt:at};});
+  S.years[3].open=true;S.years[6].open=true;logA('تحميل بيانات تجريبية','Loaded demo data');save();render();toast('OK');
+}
+
+/* ============ auth ============ */
+function logout(){UI.user=null;UI.draft=null;try{sessionStorage.removeItem('nawat_user');}catch(e){}render();}
+async function doLogin(u,p){
+  u=u.trim();const err=m=>{$('#lerr').textContent=m;};
+  const now=Date.now();if(now<UI.lockUntil)return err(t('errLocked',Math.ceil((UI.lockUntil-now)/1000)));
+  const fail=m=>{if(++UI.fails>=5){UI.lockUntil=Date.now()+30000;UI.fails=0;}err(m);};
+  if(u.toLowerCase()===S.admin.user){
+    const ok=S.admin.hash===null?p==='admin123':(await H(p))===S.admin.hash;
+    if(!ok)return fail(t('errLogin'));
+    UI.user={role:'admin',id:'admin'};}
+  else{
+    const s=getS(u);if(!s)return fail(t('errNotListed'));
+    if((await H(p))!==s.pwHash)return fail(t('errLogin'));
+    if(!s.eligible)return err(t('errNotElig'));
+    UI.user={role:'student',id:s.id};UI.draft=null;}
+  UI.fails=0;try{sessionStorage.setItem('nawat_user',JSON.stringify(UI.user));}catch(e){}
+  logA('تسجيل دخول','Signed in');save();render();
+}
+
+/* ============ events ============ */
+const ACT={
+  lang(){UI.lang=UI.lang==='ar'?'en':'ar';localStorage.setItem('nawat_lang',UI.lang);render();if(modalCfg)mclose();},
+  logout,
+  tab(d){UI.tab=d.v;render();},
+  year(d){UI.year=+d.v;render();},
+  mclose,
+  addCourse(){openCourseModal();},
+  editCourse(d){openCourseModal(getC(d.id));},
+  delCourse(d){const c=getC(d.id);confirmBox(t('confDelCourse'),()=>{S.courses=S.courses.filter(x=>x.id!==c.id);Object.values(S.prefs).forEach(p=>p.rank=p.rank.filter(id=>id!==c.id));S.results[c.year]={};S.stale[c.year]=false;logA('حذف مقرر '+c.code,'Deleted course '+c.code);save();render();});},
+  addStudent(){openStudentModal();},
+  editStudent(d){openStudentModal(getS(d.id));},
+  delStudent(d){confirmBox(t('confDelStudent'),()=>{const s=getS(d.id);S.students=S.students.filter(x=>x.id!==d.id);delete S.prefs[d.id];touch(s.year);logA('حذف طالب '+d.id,'Deleted student '+d.id);save();render();});},
+  async resetPw(d){const pw=rndPw(),s=getS(d.id);s.pwHash=await H(pw);s.initPw=pw;logA('إعادة تعيين كلمة مرور '+d.id,'Password reset '+d.id);save();showInfo(t('resetPw'),`<p style="font-size:18px">${esc(t('newPwIs',d.id,pw))}</p>`);},
+  enAll(){studentsOf(UI.year).forEach(s=>s.eligible=true);touch(UI.year);save();render();},
+  disAll(){studentsOf(UI.year).forEach(s=>s.eligible=false);touch(UI.year);save();render();},
+  import:doImport,pickImport(){pickFile('.csv,.xlsx,.xls,.txt',f=>{mclose();readImport(f);});},
+  template(){const rows=[['University ID','Name','English name','Gender','GPA','Authorized','Year','Password'],['4410001','محمد أحمد','Mohammed Ahmed','M','4.12','yes',String(UI.year),''],['4410002','سارة خالد','Sarah Khalid','F','3.85','yes',String(UI.year),'']];download('students-template.csv',new Blob([csvOf(rows)],{type:'text/csv;charset=utf-8'}));},
+  creds(){const rows=[[t('hSid'),t('hName'),t('hYear'),t('initPwNote')]];studentsOf(UI.year).forEach(s=>{if(s.initPw)rows.push([s.id,nm(s),s.year,s.initPw]);});saveSheets('credentials-year'+UI.year,[{name:'Credentials',rows}]);logA('تصدير بيانات الدخول','Exported credentials');save();},
+  run(){
+    const y=UI.year,sc=$('#scopeSel').value,trs=sc==='B'?['M','F']:[sc];
+    const go=()=>{trs.forEach(tr=>{S.results[y][tr]=allocate(y,tr);});S.stale[y]=false;logA(`تشغيل الفرز للسنة ${y} (${sc})`,`Ran allocation year ${y} (${sc})`);save();render();toast(t('ran'));};
+    if(trs.some(tr=>S.results[y][tr]))confirmBox(t('confRun'),go);else go();
+  },
+  exportX:exportResults,
+  clearRes(){confirmBox(t('confClear'),()=>{S.results[UI.year]={};S.stale[UI.year]=false;logA('مسح النتائج','Cleared results');save();render();});},
+  dlBackup(){download('electives-backup.json',new Blob([JSON.stringify(S)],{type:'application/json'}));},
+  restore(){pickFile('.json',f=>{const fr=new FileReader();fr.onload=()=>{try{S=Object.assign(fresh(),JSON.parse(fr.result));save();render();toast(t('restored'));}catch(e){toast('Invalid file',1);}};fr.readAsText(f);});},
+  demo(){confirmBox(t('confDemo'),loadDemo);},
+  reset(){confirmBox(t('confReset'),()=>{S=fresh();save();logout();});},
+  chpw(){modal({title:t('changePw'),body:`<div class="fg"><label>${t('oldPw')}</label><input type="password" name="o"></div><div class="fg"><label>${t('newPw')}</label><input type="password" name="n"></div>`,onSubmit:async fd=>{const s=getS(UI.user.id);if((await H(fd.o))!==s.pwHash)return t('errOldPw');if(fd.n.length<4)return t('errPw');s.pwHash=await H(fd.n);s.initPw='';save();toast(t('pwSaved'));return true;}});},
+  rkAdd(d){if(!UI.draft.includes(d.id))UI.draft.push(d.id);render();},
+  rkRm(d){UI.draft.splice(+d.i,1);render();},
+  rkUp(d){const i=+d.i,a=UI.draft;[a[i-1],a[i]]=[a[i],a[i-1]];render();},
+  rkDn(d){const i=+d.i,a=UI.draft;[a[i+1],a[i]]=[a[i],a[i+1]];render();},
+  rkSave(){
+    const s=getS(UI.user.id),cfg=S.years[s.year],av=availableFor(s);
+    const e=$('#rerr');if(!S.years[s.year].open){e.textContent=t('closedMsg');return;}
+    if(!UI.draft.length){e.textContent=t('errNeedOne');return;}
+    if(cfg.requireAll&&UI.draft.length<av.length){e.textContent=t('errNeedAll',av.length);return;}
+    const now=Date.now(),old=S.prefs[s.id];
+    S.prefs[s.id]={rank:UI.draft.slice(),submittedAt:old?old.submittedAt:now,updatedAt:now};
+    touch(s.year);logA('اعتماد رغبات','Submitted preferences');save();toast(t('savedOk'));render();
+  }
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;e.preventDefault();const f=ACT[el.dataset.act];if(f)f(el.dataset,el);});
+document.addEventListener('change',e=>{
+  const el=e.target,k=el.dataset&&el.dataset.chg;
+  if(el.id==='stG'){UI.gf=el.value;render();return;}if(el.id==='stS'){UI.sf=el.value;render();return;}
+  if(!k)return;
+  const y=UI.year,cfg=S.years[y];
+  if(k==='open'){cfg.open=el.checked;logA(`${el.checked?'فتح':'إغلاق'} التسجيل للسنة ${y}`,`${el.checked?'Opened':'Closed'} registration year ${y}`);save();}
+  else if(k==='reqAll'){cfg.requireAll=el.checked;save();}
+  else if(k==='pub'){cfg.published=el.checked;logA(`${el.checked?'نشر':'إخفاء'} النتائج للسنة ${y}`,`${el.checked?'Published':'Hid'} results year ${y}`);save();}
+  else if(k==='elig'){const s=getS(el.dataset.id);s.eligible=el.checked;touch(s.year);logA(`صلاحية ${s.id}: ${el.checked?'نعم':'لا'}`,`Eligibility ${s.id}: ${el.checked?'yes':'no'}`);save();}
+  else if(k==='trk'||k==='crit')syncCourseForm();
+});
+document.addEventListener('input',e=>{if(e.target.id==='stQ'){UI.q=e.target.value;$('#stBody').innerHTML=studentRows();}});
+document.addEventListener('submit',async e=>{
+  const f=e.target;e.preventDefault();
+  if(f.dataset.form==='login'){await doLogin(f.u.value,f.p.value);return;}
+  if(f.dataset.form==='adminpw'){if(f.p.value.length<6){$('#perr').textContent=t('errPw');return;}S.admin.hash=await H(f.p.value);logA('تغيير كلمة مرور المدير','Admin password changed');save();f.reset();$('#perr').textContent='';toast(t('pwSaved'));return;}
+  if(f.id==='mform'&&modalCfg&&modalCfg.onSubmit){
+    const fd={};Array.from(f.elements).forEach(el=>{if(!el.name)return;fd[el.name]=el.type==='checkbox'?el.checked:el.value;});
+    const r=await modalCfg.onSubmit(fd);
+    if(r===true)mclose();else if(typeof r==='string'){$('#merr').textContent=r;}
+  }
+});
+render();
+})();
+</script>
+</body>
+</html>
