@@ -474,14 +474,15 @@ function studentForm(s){
   <div class="fg"><label>${t('nameAr')}</label><input type="text" name="nameAr" value="${esc(s.nameAr)}"></div>
   <div class="fg"><label>${t('nameEn')}</label><input type="text" name="nameEn" value="${esc(s.nameEn)}"></div>
   <div class="row2"><div class="fg"><label>${t('gender')}</label><select name="gender"><option value="M" ${s.gender==='M'?'selected':''}>${t('male')}</option><option value="F" ${s.gender==='F'?'selected':''}>${t('female')}</option></select></div>
-  <div class="fg"><label>${t('gpa')}</label><input type="number" step="0.01" min="0" max="5" name="gpa" value="${s.gpa}"></div></div>
+  <div class="fg"><label>${t('gpa')}</label><input type="text" inputmode="decimal" autocomplete="off" name="gpa" value="${s.gpa}" placeholder="3.50"></div></div>
   ${e?'':`<div class="fg"><label>${t('initPwNote')}</label><input type="text" name="pw" placeholder="${t('pwAuto')}"></div>`}
   <label class="sw"><input type="checkbox" name="eligible" ${s.eligible?'checked':''}> ${t('eligible')}</label>`;
 }
+function parseGpa(v){const d=String(v==null?'':v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٫,،]/g,'.').replace(/\s/g,'');return /^\d*\.?\d+$|^\d+\.$/.test(d)?parseFloat(d):NaN;}
 function openStudentModal(s){
   modal({title:t(s?'editStudent':'addStudent'),body:studentForm(s),onSubmit:async fd=>{
-    const id=fd.id.trim();if(!id||(!s&&getS(id)))return t('errSid');
-    const gpa=parseFloat(fd.gpa);if(!(gpa>=0&&gpa<=5))return t('errGpa');
+    const id=String(fd.id).trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);if(!id||(!s&&getS(id)))return t('errSid');
+    const gpa=parseGpa(fd.gpa);if(!(gpa>=0&&gpa<=5))return t('errGpa');
     if(!fd.nameAr.trim()&&!fd.nameEn.trim())return t('errName');
     const o={nameAr:fd.nameAr.trim(),nameEn:fd.nameEn.trim(),gender:fd.gender,gpa,eligible:!!fd.eligible,year:parseInt(fd.year,10)};
     if(s){const oy=s.year;Object.assign(s,o);if(oy!==s.year){delete S.prefs[s.id];touch(oy);}logA('تعديل طالب '+id,'Edited student '+id);}
