@@ -800,7 +800,7 @@ document.addEventListener('submit',async e=>{
     if(f.p.value.length<6){$('#perr').textContent=t('errPwLen');return;}
     if(f.p.value!==f.p2.value){$('#perr').textContent=t('errPwMatch');return;}
     S.admin.hash=await H(f.p.value);logA('تغيير كلمة مرور المدير','Admin password changed');save();f.reset();$('#perr').textContent='';toast(t('pwSaved'));return;}
-  if(f.id==='mform'&&modalCfg&&modalCfg.onSubmit){
+  if(f.getAttribute('id')==='mform'&&modalCfg&&modalCfg.onSubmit){
     const fd={};Array.from(f.elements).forEach(el=>{if(!el.name)return;fd[el.name]=el.type==='checkbox'?el.checked:el.value;});
     const r=await modalCfg.onSubmit(fd);
     if(r===true)mclose();else if(typeof r==='string'){$('#merr').textContent=r;}
