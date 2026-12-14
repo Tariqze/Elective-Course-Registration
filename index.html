@@ -111,7 +111,7 @@ edit:'تعديل',del:'حذف',save:'حفظ',cancel:'إلغاء',close:'إغلا
 errCode:'رمز المقرر مطلوب ومتفرد ضمن السنة',errName:'اسم المقرر مطلوب',errSeats:'عدد المقاعد يجب أن يكون رقمًا صحيحًا أكبر من صفر',
 confDelCourse:'حذف المقرر؟ سيُزال من رغبات الطلاب وستُمسح نتائج الفرز لهذه السنة.',noCourses:'لا توجد مقررات بعد',
 addStudent:'إضافة طالب',editStudent:'تعديل طالب',sid:'الرقم الجامعي',gender:'الجنس / الشطر',male:'ذكر',female:'أنثى',gpa:'المعدل التراكمي (من 5)',eligible:'مصرّح له بالتسجيل',
-errSid:'الرقم الجامعي مطلوب ومتفرد',errGpa:'المعدل يجب أن يكون بين 0 و5',errPw:'كلمة المرور 4 أحرف على الأقل',
+errSid:'الرقم الجامعي مطلوب ومتفرد',errGpa:'المعدل يجب أن يكون بين 0 و5',errPw:'كلمة المرور 4 أحرف على الأقل',noSubs:'لا يوجد أي طالب قدّم رغباته بعد، لذلك لن يُسكَّن أحد. الطلاب غير المقدّمين يظهرون في ورقة «غير المسكَّنين».',expEmpty:'لا يوجد طلاب مسكَّنون في النتيجة (لم يقدّم أحد رغباته وقت الفرز). أعد الفرز بعد أن يقدّم الطلاب رغباتهم.',
 import:'استيراد (Excel/CSV)',template:'تنزيل القالب',creds:'تصدير بيانات الدخول',enAll:'تفعيل الكل',disAll:'إيقاف الكل',search:'بحث بالاسم أو الرقم…',all:'الكل',
 status:'الحالة',submitted:'قدّم',notSubmitted:'لم يقدّم',resetPw:'كلمة مرور جديدة',confDelStudent:'حذف الطالب ورغباته؟',noStudents:'لا يوجد طلاب',
 initPwNote:'كلمة المرور الأولية (مثلًا رقم الجوال)',pwAuto:'اكتب رقم الجوال، أو اتركها فارغة لتوليد كلمة تلقائية',newPwIs:'كلمة المرور الجديدة للطالب {0}: {1}',
@@ -166,7 +166,7 @@ edit:'Edit',del:'Delete',save:'Save',cancel:'Cancel',close:'Close',
 errCode:'Course code is required and must be unique within the year',errName:'Course name is required',errSeats:'Seats must be a whole number greater than zero',
 confDelCourse:'Delete this course? It will be removed from students\' preferences and this year\'s results will be cleared.',noCourses:'No courses yet',
 addStudent:'Add student',editStudent:'Edit student',sid:'University ID',gender:'Gender / Track',male:'Male',female:'Female',gpa:'Cumulative GPA (out of 5)',eligible:'Authorized to register',
-errSid:'University ID is required and must be unique',errGpa:'GPA must be between 0 and 5',errPw:'Password must be at least 4 characters',
+errSid:'University ID is required and must be unique',errGpa:'GPA must be between 0 and 5',errPw:'Password must be at least 4 characters',noSubs:'No student has submitted preferences yet, so nobody will be placed. Non-submitters appear in the Unallocated sheet.',expEmpty:'No allocated students in this result (nobody had submitted preferences when it ran). Re-run after students submit.',
 import:'Import (Excel/CSV)',template:'Download template',creds:'Export credentials',enAll:'Enable all',disAll:'Disable all',search:'Search by name or ID…',all:'All',
 status:'Status',submitted:'Submitted',notSubmitted:'Not submitted',resetPw:'New password',confDelStudent:'Delete the student and preferences?',noStudents:'No students',
 initPwNote:'Initial password (e.g. mobile number)',pwAuto:'Type the mobile number, or leave blank to auto-generate',newPwIs:'New password for student {0}: {1}',
@@ -597,6 +597,7 @@ function exportResults(){
     });
     res.un.forEach(u=>{const s=getS(u.sid)||{};U.push([y,tl,u.sid,nm(s),s.gpa!=null?+(+s.gpa).toFixed(2):'',u.reason==='notSub'?t('reasonNotSub'):t('reasonNoSeat')]);});
   });
+  if(A.length===1)toast(t('expEmpty'),1);
   saveSheets(`allocation-year${y}`,[{name:t('sheetAlloc'),rows:A},{name:t('sheetUn'),rows:U},{name:t('sheetSum'),rows:M}].concat(per));
   logA('تصدير نتائج السنة '+y,'Exported year '+y+' results');save();
 }
@@ -731,7 +732,7 @@ const ACT={
   async run(){
     const y=UI.year,sc=$('#scopeSel').value,trs=sc==='B'?['M','F']:[sc];
     if(REMOTE){try{await refreshPrefs();}catch(e){if(e.unauthorized)return forceLogout();return toast(t(e.network?'errNet':'errServer'),1);}} // use the very latest student preferences
-    const go=()=>{trs.forEach(tr=>{S.results[y][tr]=allocate(y,tr);});S.stale[y]=false;logA(`تشغيل الفرز للسنة ${y} (${sc})`,`Ran allocation year ${y} (${sc})`);save();render();toast(t('ran'));};
+    const go=()=>{trs.forEach(tr=>{S.results[y][tr]=allocate(y,tr);});S.stale[y]=false;logA(`تشغيل الفرز للسنة ${y} (${sc})`,`Ran allocation year ${y} (${sc})`);save();render();const none=!trs.some(tr=>S.results[y][tr]&&S.results[y][tr].assign.length);toast(t(none?'noSubs':'ran'),none);};
     if(trs.some(tr=>S.results[y][tr]))confirmBox(t('confRun'),go);else go();
   },
   exportX:exportResults,
