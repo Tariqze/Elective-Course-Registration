@@ -101,7 +101,7 @@ admin:'مدير التسجيل',student:'طالب',
 tDash:'لوحة المتابعة',tCourses:'المقررات',tStudents:'الطلاب',tAlloc:'الفرز والنتائج',tSettings:'الإعدادات',tLog:'السجل',
 year:'السنة {0}',yearW:'السنة الدراسية',
 trkM:'طلاب',trkF:'طالبات',trkB:'الطلاب والطالبات',
-critGpa:'المعدل التراكمي',critTime:'الأسبقية في التقديم',critBoth:'المعدل + الأسبقية',critNone:'بلا مفاضلة',
+critGpa:'المعدل التراكمي',critTime:'الأسبقية في التقديم',critBoth:'المعدل + الأسبقية',critNone:'بلا مفاضلة (الأسبقية في التقديم)',
 cCount:'المقررات',sCount:'الطلاب',sElig:'المصرّح لهم',sSub:'قدّموا رغباتهم',sNot:'لم يقدّموا',sAlloc:'تم فرزهم',
 regOpen:'فتح التسجيل للطلاب',reqAll:'إلزام الطالب بترتيب جميع المقررات المتاحة له',pubRes:'إظهار النتائج للطلاب',
 stale:'تنبيه: تغيّرت بيانات (مقررات/طلاب/رغبات) بعد آخر فرز. أعد الفرز قبل الاعتماد.',
@@ -156,7 +156,7 @@ admin:'Registration Admin',student:'Student',
 tDash:'Dashboard',tCourses:'Courses',tStudents:'Students',tAlloc:'Allocation & Results',tSettings:'Settings',tLog:'Log',
 year:'Year {0}',yearW:'Academic year',
 trkM:'Male',trkF:'Female',trkB:'Male & Female',
-critGpa:'Cumulative GPA',critTime:'First come, first served',critBoth:'GPA + submission time',critNone:'No competition',
+critGpa:'Cumulative GPA',critTime:'First come, first served',critBoth:'GPA + submission time',critNone:'No criterion (first come, first served)',
 cCount:'Courses',sCount:'Students',sElig:'Authorized',sSub:'Submitted',sNot:'Not submitted',sAlloc:'Allocated',
 regOpen:'Registration open to students',reqAll:'Require students to rank all courses available to them',pubRes:'Show results to students',
 stale:'Warning: courses/students/preferences changed after the last allocation. Re-run before finalizing.',
@@ -330,7 +330,6 @@ function allocate(year,track){
     if(held[cid].length>seatsFor(c,track)){
       held[cid].sort((a,b)=>better(c,a,b));
       const out=held[cid].pop();
-      if(c.criterion==='none')warn.add(cid);
       free.push(out);
     }
   }
@@ -507,7 +506,6 @@ function allocView(){
     coursesOf(y).filter(c=>seatsFor(c,tr)>0).forEach(c=>{
       const rows=res.assign.filter(a=>a.cid===c.id);
       h+=`<h4>${esc(c.code)} — ${esc(nm(c))} <span class="badge pri">${t('seatsFilled',rows.length,seatsFor(c,tr))}</span> <span class="badge">${critLabel(c.criterion)}</span></h4>`;
-      if(res.warn.includes(c.id))h+=`<div class="note">${t('warnNone')}</div>`;
       h+=`<div class="tw"><table><tr><th>#</th><th>${t('sid')}</th><th>${t('nameAr')}</th><th>${t('gpa').split(' ')[0]}</th><th>${t('prefGot')}</th><th>${t('subAt')}</th></tr>`;
       if(!rows.length)h+=`<tr><td colspan="6" class="muted">—</td></tr>`;
       rows.forEach((a,i)=>{const s=getS(a.sid)||{};h+=`<tr><td>${i+1}</td><td>${esc(a.sid)}</td><td>${esc(nm(s))}</td><td>${(+a.gpa).toFixed(2)}</td><td>${a.pref}</td><td>${fmt(a.at)}</td></tr>`;});
